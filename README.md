@@ -1,5 +1,7 @@
 # TankTrail
 
+<p align="center"><img src="Media/curseforge-avatar.png" alt="TankTrail logo: a blue shield with a gold crosshair" width="160"></p>
+
 **WoW Forever** addon (client 1.60, Interface 16001) by **Matsu**.
 
 In dungeons, a small frame shows **your tank's target**. Its border pulses **red** when you are hitting

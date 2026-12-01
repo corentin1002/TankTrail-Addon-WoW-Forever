@@ -1,6 +1,14 @@
-param([string]$Out = "$PSScriptRoot\curseforge-avatar.png")
-# Avatar CurseForge de TankTrail : un bouclier de tank marqué d'une cible, suivi d'une traînée de pas.
-# Dessiné de zéro avec des formes vectorielles (aucune image du jeu), 400 x 400 px.
+param(
+  [string]$Out       = "$PSScriptRoot\curseforge-avatar.png",
+  # face du bouclier : clair (haut gauche) -> foncé (bas droite)
+  [string]$FaceLight = '#3F78CF',
+  [string]$FaceDark  = '#16336A',
+  # fond : couleur des bords et lueur au centre
+  [string]$BgDark    = '#1A0A0E',
+  [string]$BgGlow    = '#6B2430'
+)
+# Avatar CurseForge de TankTrail : un grand bouclier de tank à la face unie, avec un viseur doré
+# par-dessus. Dessiné de zéro avec des formes vectorielles (aucune image du jeu), 400 x 400 px.
 Add-Type -AssemblyName System.Drawing
 $S = 400
 $bmp = New-Object System.Drawing.Bitmap $S, $S
@@ -10,99 +18,107 @@ $g.SmoothingMode = 'AntiAlias'
 function C($hex, $a = 255) { $c = [System.Drawing.ColorTranslator]::FromHtml($hex); [System.Drawing.Color]::FromArgb($a, $c) }
 function PF($x, $y) { New-Object System.Drawing.PointF $x, $y }
 
-# --- Fond : coins arrondis, dégradé radial rouge sombre ---
+# --- Fond : coins arrondis, dégradé radial ($BgGlow au centre vers $BgDark) ---
 $g.Clear([System.Drawing.Color]::Transparent)
 $bg = New-Object System.Drawing.Drawing2D.GraphicsPath
-$r = 64
+$r = 70
 $bg.AddArc(0, 0, $r, $r, 180, 90); $bg.AddArc($S - $r, 0, $r, $r, 270, 90)
 $bg.AddArc($S - $r, $S - $r, $r, $r, 0, 90); $bg.AddArc(0, $S - $r, $r, $r, 90, 90); $bg.CloseFigure()
-$g.FillPath((New-Object System.Drawing.SolidBrush (C '#1A0D10')), $bg)
+$g.FillPath((New-Object System.Drawing.SolidBrush (C $BgDark)), $bg)
 $glowPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-$glowPath.AddEllipse(-40, -40, 480, 480)
+$glowPath.AddEllipse(-60, -60, 520, 520)
 $glow = New-Object System.Drawing.Drawing2D.PathGradientBrush $glowPath
-$glow.CenterPoint = PF 215 175
-$glow.CenterColor = C '#6B2430'
-$glow.SurroundColors = @((C '#1A0D10'))
+$glow.CenterPoint = PF 200 185
+$glow.CenterColor = C $BgGlow
+$glow.SurroundColors = @((C $BgDark))
 $g.SetClip($bg)
 $g.FillPath($glow, $glowPath)
 
-# --- Traînée de pas (de bas à gauche vers le bouclier) ---
-$step = New-Object System.Drawing.SolidBrush (C '#F2C14E' 0)
-$steps = @(@(52, 338, 70), @(84, 318, 95), @(108, 296, 125), @(140, 282, 155), @(160, 258, 190))
-$i = 0
-foreach ($s in $steps) {
-  $alpha = $s[2]
-  $b = New-Object System.Drawing.SolidBrush (C '#F2C14E' $alpha)
+# Rayons discrets derrière le bouclier
+$rayBrush = New-Object System.Drawing.SolidBrush (C '#FFFFFF' 14)
+for ($a = 0; $a -lt 360; $a += 30) {
   $state = $g.Save()
-  $g.TranslateTransform($s[0], $s[1])
-  $g.RotateTransform(-35)
-  $dx = if ($i % 2 -eq 0) { -7 } else { 7 }
-  $g.FillEllipse($b, $dx - 6, -10, 12, 18)      # semelle
-  $g.FillEllipse($b, $dx - 5, -18, 10, 7)       # orteils
+  $g.TranslateTransform(200, 195)
+  $g.RotateTransform($a)
+  $ray = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $ray.AddPolygon(@((PF 0 0), (PF 300 -28), (PF 300 28)))
+  $g.FillPath($rayBrush, $ray)
   $g.Restore($state)
-  $i++
 }
 
-# --- Ombre du bouclier ---
-$sh = New-Object System.Drawing.Drawing2D.GraphicsPath
-$sh.AddEllipse(150, 318, 170, 30)
-$shb = New-Object System.Drawing.Drawing2D.PathGradientBrush $sh
-$shb.CenterColor = C '#000000' 150
-$shb.SurroundColors = @((C '#000000' 0))
-$g.FillPath($shb, $sh)
-
-# --- Bouclier ---
+# --- Bouclier (forme d'écu) ---
 function ShieldPath($l, $t, $w, $h) {
   $p = New-Object System.Drawing.Drawing2D.GraphicsPath
   $rr = $l + $w; $mid = $l + $w / 2; $bottom = $t + $h
-  $p.AddLine((PF ($l + 14) $t), (PF ($rr - 14) $t))
-  $p.AddBezier((PF ($rr - 14) $t), (PF ($rr - 2) ($t + 2)), (PF $rr ($t + 10)), (PF $rr ($t + 22)))
-  $p.AddLine((PF $rr ($t + 22)), (PF $rr ($t + $h * 0.45)))
-  $p.AddBezier((PF $rr ($t + $h * 0.45)), (PF $rr ($t + $h * 0.75)), (PF ($mid + 40) ($bottom - 18)), (PF $mid $bottom))
-  $p.AddBezier((PF $mid $bottom), (PF ($mid - 40) ($bottom - 18)), (PF $l ($t + $h * 0.75)), (PF $l ($t + $h * 0.45)))
-  $p.AddLine((PF $l ($t + $h * 0.45)), (PF $l ($t + 22)))
-  $p.AddBezier((PF $l ($t + 22)), (PF $l ($t + 10)), (PF ($l + 2) ($t + 2)), (PF ($l + 14) $t))
+  # bord haut légèrement creusé au centre
+  $p.AddBezier((PF $l $t), (PF ($l + $w * 0.3) ($t + 8)), (PF ($mid - 20) ($t + 14)), (PF $mid ($t + 16)))
+  $p.AddBezier((PF $mid ($t + 16)), (PF ($mid + 20) ($t + 14)), (PF ($rr - $w * 0.3) ($t + 8)), (PF $rr $t))
+  $p.AddLine((PF $rr $t), (PF $rr ($t + $h * 0.42)))
+  $p.AddBezier((PF $rr ($t + $h * 0.42)), (PF $rr ($t + $h * 0.74)), (PF ($mid + 50) ($bottom - 22)), (PF $mid $bottom))
+  $p.AddBezier((PF $mid $bottom), (PF ($mid - 50) ($bottom - 22)), (PF $l ($t + $h * 0.74)), (PF $l ($t + $h * 0.42)))
   $p.CloseFigure()
   $p
 }
-$outer = ShieldPath 145 70 170 250
-$inner = ShieldPath 160 84 140 220
+$sl = 92; $st = 58; $sw = 216; $sh = 292
+$outer = ShieldPath $sl $st $sw $sh
+$inner = ShieldPath ($sl + 16) ($st + 16) ($sw - 32) ($sh - 34)
 
-$steel = New-Object System.Drawing.Drawing2D.LinearGradientBrush ((PF 145 70), (PF 315 320), (C '#C9D3E0'), (C '#5D6B80'))
+# Ombre portée
+$state = $g.Save()
+$g.TranslateTransform(8, 10)
+$g.FillPath((New-Object System.Drawing.SolidBrush (C '#000000' 110)), $outer)
+$g.Restore($state)
+
+# Bordure en acier
+$steel = New-Object System.Drawing.Drawing2D.LinearGradientBrush ((PF $sl $st), (PF ($sl + $sw) ($st + $sh)), (C '#E4EAF2'), (C '#5B6779'))
 $g.FillPath($steel, $outer)
-$face = New-Object System.Drawing.Drawing2D.LinearGradientBrush ((PF 160 84), (PF 300 304), (C '#2F5DA8'), (C '#16305E'))
-$g.FillPath($face, $inner)
 
-# Reflet sur la moitié gauche
+# Face : couleur unie (léger dégradé pour le volume), découpée à la forme du bouclier
+$cx = 200; $cy = 190
 $g.SetClip($inner, 'Intersect')
-$g.FillRectangle((New-Object System.Drawing.SolidBrush (C '#FFFFFF' 28)), 160, 84, 70, 230)
+$face = New-Object System.Drawing.Drawing2D.LinearGradientBrush ((PF $sl $st), (PF ($sl + $sw) ($st + $sh)), (C $FaceLight), (C $FaceDark))
+$g.FillPath($face, $inner)
+# Reflet en haut à gauche
+# (le dégradé couvre tout le bouclier : sinon il se répète et laisse une bande claire en bas à droite)
+$shine = New-Object System.Drawing.Drawing2D.LinearGradientBrush ((PF ($sl - 2) ($st - 2)), (PF ($sl + $sw + 2) ($st + $sh + 2)), (C '#FFFFFF' 70), (C '#FFFFFF' 0))
+$g.FillPath($shine, $inner)
 $g.ResetClip()
 $g.SetClip($bg)
 
-# --- Cible au centre du bouclier ---
-$cx = 230; $cy = 185
-$ring = New-Object System.Drawing.Pen (C '#F2C14E'), 7
-$g.DrawEllipse($ring, $cx - 48, $cy - 48, 96, 96)
-$ring2 = New-Object System.Drawing.Pen (C '#F2C14E'), 6
-$g.DrawEllipse($ring2, $cx - 25, $cy - 25, 50, 50)
-$g.FillEllipse((New-Object System.Drawing.SolidBrush (C '#E8463C')), $cx - 11, $cy - 11, 22, 22)
-$cross = New-Object System.Drawing.Pen (C '#F2C14E'), 5
-$cross.StartCap = 'Round'; $cross.EndCap = 'Round'
-$g.DrawLine($cross, $cx, $cy - 66, $cx, $cy - 54)
-$g.DrawLine($cross, $cx, $cy + 54, $cx, $cy + 66)
-$g.DrawLine($cross, $cx - 66, $cy, $cx - 54, $cy)
-$g.DrawLine($cross, $cx + 54, $cy, $cx + 66, $cy)
-
 # Contours du bouclier
-$pen = New-Object System.Drawing.Pen (C '#1B1F2A'), 6
+$pen = New-Object System.Drawing.Pen (C '#141A26'), 6
 $pen.LineJoin = 'Round'
 $g.DrawPath($pen, $outer)
-$pen2 = New-Object System.Drawing.Pen (C '#1B1F2A' 200), 3
+$pen2 = New-Object System.Drawing.Pen (C '#141A26' 220), 4
+$pen2.LineJoin = 'Round'
 $g.DrawPath($pen2, $inner)
 
-# Cadre doré discret
+# Rivets sur la bordure
+$rivet = New-Object System.Drawing.SolidBrush (C '#2A3140')
+foreach ($p in @(@(104, 72), @(296, 72), @(103, 170), @(297, 170), @(136, 290), @(264, 290))) {
+  $g.FillEllipse($rivet, $p[0] - 5, $p[1] - 5, 10, 10)
+  $g.FillEllipse((New-Object System.Drawing.SolidBrush (C '#FFFFFF' 120)), $p[0] - 3, $p[1] - 4, 4, 4)
+}
+
+# --- Viseur doré par-dessus ---
+$gold = C '#F5C542'
+$outline = New-Object System.Drawing.Pen (C '#141A26'), 12
+$outline.StartCap = 'Round'; $outline.EndCap = 'Round'
+$cross = New-Object System.Drawing.Pen $gold, 7
+$cross.StartCap = 'Round'; $cross.EndCap = 'Round'
+$segs = @(@($cx, ($cy - 150), $cx, ($cy - 42)), @($cx, ($cy + 42), $cx, ($cy + 135)),
+          @(($cx - 165), $cy, ($cx - 42), $cy), @(($cx + 42), $cy, ($cx + 165), $cy))
+foreach ($s in $segs) { $g.DrawLine($outline, $s[0], $s[1], $s[2], $s[3]) }
+$g.DrawEllipse($outline, $cx - 60, $cy - 60, 120, 120)
+foreach ($s in $segs) { $g.DrawLine($cross, $s[0], $s[1], $s[2], $s[3]) }
+$g.DrawEllipse((New-Object System.Drawing.Pen $gold, 6), $cx - 60, $cy - 60, 120, 120)
+# point central
+$g.FillEllipse((New-Object System.Drawing.SolidBrush (C '#141A26')), $cx - 9, $cy - 9, 18, 18)
+$g.FillEllipse((New-Object System.Drawing.SolidBrush $gold), $cx - 6, $cy - 6, 12, 12)
+
+# Cadre doré
 $g.ResetClip()
-$g.DrawPath((New-Object System.Drawing.Pen (C '#E8B64A' 200), 5), $bg)
+$g.DrawPath((New-Object System.Drawing.Pen (C '#E0B243' 220), 6), $bg)
 
 $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose()

@@ -9,7 +9,7 @@ TankTrail
 
 ## Avatar
 
-`Media/curseforge-avatar.png` (400 × 400 PNG, a shield with a target and a trail of footsteps, drawn from
+`Media/curseforge-avatar.png` (400 × 400 PNG, a plain blue shield with a gold crosshair on a dark red background, drawn from
 scratch with vector shapes by `Media/make-avatar.ps1` — no game artwork, no AI image generator).
 
 ## Summary (one sentence)
