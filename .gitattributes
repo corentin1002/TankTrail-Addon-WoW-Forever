@@ -1,0 +1,7 @@
+# Fins de ligne normalisées dans le dépôt (le jeu accepte les deux)
+* text=auto
+*.lua text
+*.toc text
+*.xml text
+*.md text
+*.png binary

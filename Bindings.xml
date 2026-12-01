@@ -1,0 +1,5 @@
+<Bindings>
+	<!-- Simule un clic gauche sur le bouton sécurisé : cible la cible du tank, en combat aussi. -->
+	<Binding name="CLICK TankTrailButton:LeftButton" header="TANKTRAIL" category="ADDONS">
+	</Binding>
+</Bindings>

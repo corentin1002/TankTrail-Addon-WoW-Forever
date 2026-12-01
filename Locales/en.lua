@@ -1,0 +1,122 @@
+-- TankTrail : English (default language, also used for clients with no translation).
+-- Template to add a language: copy this file, see Locale.lua.
+local _, ns = ...
+
+ns.RegisterLocale("en", {
+    clients = { "enUS", "enGB" },
+    L = {
+        notes            = "Shows your tank's target in dungeons, warns you when you hit something else, and targets it in one click.",
+
+        -- Frame
+        classBoss        = "Boss",
+        classRareElite   = "Rare elite",
+        classElite       = "Elite",
+        classRare        = "Rare",
+        hintNewTank      = "Click: new tank after combat",
+        unlockedOverlay  = "TankTrail — unlocked",
+        noTank           = "No tank detected",
+        noTankHelp       = "/tt tank <Name> to choose one",
+        outOfDungeon     = "Not in a dungeon",
+        testTitle        = "Test: your target",
+        tankFallback     = "Tank",
+        noTarget         = "No target",
+
+        -- Lock, position, menu
+        cantUnlockCombat = "cannot unlock in combat.",
+        locked           = "frame locked (click = target).",
+        unlocked         = "frame unlocked: drag it with the left button, then /tt lock.",
+        resetAfterCombat = "position will be reset after combat.",
+        resetDone        = "position reset.",
+        menuLock         = "Lock",
+        menuUnlock       = "Unlock",
+        menuReset        = "Reset position",
+        menuUnavailable  = "menu unavailable: use /tt lock, /tt unlock, /tt reset.",
+        combatRelocked   = "combat: frame locked again automatically.",
+
+        -- Tank
+        autoTank         = "tank: automatic detection.",
+        targetFirst      = "target a player of your group first (or /tt tank <Name>).",
+        forcedTank       = "forced tank: %s",
+        clickAfterCombat = "the click will follow the new tank after combat.",
+        menuForce        = "TankTrail: set as tank",
+        menuUnforce      = "TankTrail: stop forcing this tank",
+        statusTest       = "test mode (your own target)",
+        statusInactive   = "not in a dungeon (inactive)",
+        statusSelf       = "you are the tank: frame hidden",
+        statusNone       = "no tank detected",
+        srcManual        = "forced",
+        srcRole          = "TANK role",
+        srcMT            = "Main Tank",
+
+        -- Settings
+        raidState        = "raid: %s",
+        portraitState    = "portrait: %s",
+        enabled          = "on",
+        disabled         = "off",
+        testOn           = "test mode: the frame follows your target. /tt test to leave.",
+        testOff          = "test mode off.",
+        appliedAfterCombat = "change applied after combat.",
+        optionsUnavailable = "options page unavailable.",
+        optionsError     = "options page unavailable: %s",
+        bindingName      = "Target the tank's target",
+        nameWord         = "Name",            -- dans <Nom> des commandes
+        mmLeft           = "Left-click: options",
+        mmRight          = "Right-click: test mode (place the frame)",
+        mmDrag           = "Drag: move the button",
+        minimapState     = "minimap button: %s",
+        minimapError     = "minimap button unavailable: %s",
+        optMinimap       = "Show the minimap button",
+
+        -- Help (/tt)
+        helpTitle        = "commands:",
+        help = {
+            "  /tt lock | unlock — lock / move the frame",
+            "  /tt tank <Name> — force the tank; /tt tank — use my target; /tt tank auto",
+            "  /tt reset — default position",
+            "  /tt raid on | off — also active in raids (%s)",
+            "  /tt portrait on | off — mob portrait (%s)",
+            "  /tt test — show the frame outside instances to place it",
+            "  /tt diag — what the client returns about the tank's target",
+            "  /tt options — page in Options > AddOns",
+            "  /tt minimap on | off — minimap button (%s)",
+        },
+
+        -- Diagnostic (/tt diag)
+        diagHeader       = "tank=%s (%s), tested target=%s, combat=%s, pending=%s",
+        present          = "present",
+        absent           = "missing",
+        apiMissing       = "API missing",
+        errorWord        = "error",
+        secret           = "SECRET",
+        diagHighlight    = "highlight: %s",
+        diagButton       = "button unit attribute: %s, type1: %s",
+        hlError          = "UnitIsUnit error",
+        hlReadable       = "readable",
+        hlSecretOk       = "secret (converted by the client)",
+        hlSecretKo       = "secret, cannot be converted",
+
+        -- Options page
+        optVersion       = "Version: %s",
+        optAuthor        = "Author: %s",
+        optFrame         = "Frame",
+        optLock          = "Lock the frame",
+        optLockHelp      = "unlocked: drag it with the left button (out of combat)",
+        optTest          = "Test mode",
+        optTestHelp      = "shows the frame outside dungeons with your own target",
+        optPortrait      = "Show the mob portrait",
+        optRaid          = "Also active in raids",
+        optRaidHelp      = "default: 5-player dungeons only",
+        optReset         = "Reset position",
+        optTank          = "Tank",
+        optForcedTank    = "Forced tank:",
+        optForce         = "Force",
+        optMyTarget      = "My target",
+        optAuto          = "Automatic",
+        optAutoHelp      = "Empty = automatic: TANK role, then Main Tank assignment.",
+        optKeybind       = "Key binding",
+        optCommands      = "Commands",
+        optCurrentTank   = "Current tank: %s",
+        optBindingSet    = "\"%s\": %s",
+        optBindingNone   = "\"%s\": no key. Esc > Options > Keybindings > AddOns > TankTrail.",
+    },
+})

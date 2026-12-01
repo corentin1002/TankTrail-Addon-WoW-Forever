@@ -1,0 +1,16 @@
+# Fichiers du système et des éditeurs
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Archives et sauvegardes (le zip se refait à partir des sources)
+*.zip
+*.bak
+
+# Paquets produits par le BigWigs Packager en local
+.release/
+
+# Notes de Claude propres à la machine (chemins, compte, identité git) : jamais envoyées
+CLAUDE.local.md

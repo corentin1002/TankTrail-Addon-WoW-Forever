@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: TankTrail
+## Author: Matsu
+## Version: 1.0.0
+## Notes: Shows your tank's target in dungeons, warns you when you hit something else, and targets it in one click.
+## Notes-frFR: Affiche la cible du tank en donjon, signale quand vous tapez autre chose, et la cible en un clic.
+## Notes-deDE: Zeigt das Ziel deines Tanks in Dungeons, warnt dich, wenn du etwas anderes angreifst, und visiert es mit einem Klick an.
+## Notes-esES: Muestra el objetivo de tu tanque en mazmorras, te avisa cuando atacas otra cosa y lo selecciona con un clic.
+## Notes-esMX: Muestra el objetivo de tu tanque en mazmorras, te avisa cuando atacas otra cosa y lo selecciona con un clic.
+## Notes-ptBR: Mostra o alvo do seu tanque em masmorras, avisa quando você ataca outra coisa e o seleciona com um clique.
+## SavedVariablesPerCharacter: TankTrailDB
+
+# Ordre de chargement : langues d'abord. Bindings.xml (raccourci clavier) est chargé automatiquement par le jeu.
+Locale.lua
+Locales\fr.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\pt.lua
+TankTrail.lua
+Options.lua
+Minimap.lua

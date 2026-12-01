@@ -1,0 +1,20 @@
+# Configuration du BigWigs Packager (publication automatique vers CurseForge / WoWInterface / Wago).
+# https://github.com/BigWigsMods/packager
+package-as: TankTrail
+
+# Journal publié avec chaque version : la version anglaise (le développement, lui, se suit dans CHANGELOG.md).
+manual-changelog:
+  filename: CHANGELOG-EN.md
+  markup-type: markdown
+
+# Fichiers de travail qui ne vont pas dans le paquet publié
+ignore:
+  - CLAUDE.md
+  - CLAUDE.local.md
+  - README.md
+  - CHANGELOG.md
+  - CURSEFORGE.md
+  - Media
+  - .gitignore
+  - .gitattributes
+  - .pkgmeta
