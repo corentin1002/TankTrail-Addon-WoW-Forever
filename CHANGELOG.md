@@ -14,7 +14,7 @@ changé**. Les plus récentes en haut.
 - Il peut être masqué : case « Afficher le bouton sur la minimap » dans la page d'options, ou `/tt minimap on|off`
   (ajouté à l'aide `/tt`). Textes dans les 5 langues.
 - Nouveau fichier `Minimap.lua` ; réglage enregistré dans `TankTrailDB.minimap` (créé automatiquement).
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 01/12/2026 — « Remets le projet tout bien et prépare tout pour publier sur GitHub »
 
