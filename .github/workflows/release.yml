@@ -60,7 +60,7 @@ jobs:
             echo "TAG=$tag"
             echo "LABEL=$ADDON ${tag#v}"
             echo "RTYPE=$rtype"
-            echo "ZIP=$ADDON-$tag.zip"
+            echo "ARCHIVE=$ADDON-$tag.zip"
           } >> "$GITHUB_ENV"
           echo "Version $version ($rtype), journal :"; cat notes.md
 
@@ -88,8 +88,9 @@ jobs:
           mkdir -p "$dir/Locales"
           cp "$ADDON.toc" *.lua Bindings.xml LICENSE CHANGELOG-EN.md "$dir/"
           cp Locales/*.lua "$dir/Locales/"
-          (cd build && zip -r "$GITHUB_WORKSPACE/$ZIP" "$ADDON")
-          unzip -l "$ZIP"
+          # (pas de variable nommée ZIP : zip la lirait comme ses propres options)
+          (cd build && zip -r "$GITHUB_WORKSPACE/$ARCHIVE" "$ADDON")
+          unzip -l "$ARCHIVE"
 
       - name: Release GitHub
         env:
@@ -98,9 +99,9 @@ jobs:
           set -euo pipefail
           pre=""; [ "$RTYPE" != release ] && pre="--prerelease"
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" --clobber     # relance du travail : on remplace le zip
+            gh release upload "$TAG" "$ARCHIVE" --clobber     # relance du travail : on remplace le zip
           else
-            gh release create "$TAG" "$ZIP" --title "$LABEL" --notes-file notes.md $pre
+            gh release create "$TAG" "$ARCHIVE" --title "$LABEL" --notes-file notes.md $pre
           fi
 
       - name: Envoyer sur CurseForge
@@ -113,6 +114,6 @@ jobs:
             > metadata.json
           cat metadata.json
           curl -sS --fail-with-body -H "X-Api-Token: $CF_API_TOKEN" \
-            -F "metadata=<metadata.json" -F "file=@$ZIP" \
+            -F "metadata=<metadata.json" -F "file=@$ARCHIVE" \
             "https://wow.curseforge.com/api/projects/$CF_PROJECT/upload-file"
           echo
