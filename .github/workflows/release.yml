@@ -1,0 +1,118 @@
+# Publication automatique d'une version.
+#
+# Pousser une étiquette git « v<version> » (ex. v1.1.0) :
+#   1. vérifie que l'étiquette correspond à « ## Version: » du .toc et que CHANGELOG-EN.md
+#      a une entrée « ## <version> » ;
+#   2. fabrique TankTrail-v<version>.zip (dossier TankTrail/ : .toc, .lua, Locales, Bindings.xml,
+#      LICENSE, CHANGELOG-EN.md), comme les zips faits à la main ;
+#   3. crée la release GitHub « TankTrail <version> » avec ce zip ;
+#   4. envoie le fichier sur CurseForge : nom affiché « TankTrail <version> », version de jeu
+#      1.60.1 (WoW Forever), type Release, journal = l'entrée de la version dans CHANGELOG-EN.md.
+#
+# Secret à créer dans le dépôt GitHub : CF_API_TOKEN (jeton d'API CurseForge).
+# Une étiquette avec -beta ou -alpha (ex. v1.1.0-beta1) est publiée en bêta / alpha.
+
+name: Publier une version
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  ADDON: TankTrail
+  CF_PROJECT: "1844878"        # projet CurseForge
+  CF_GAME_VERSION: "1.60.1"    # version de jeu WoW Forever sur CurseForge
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Vérifier la version et préparer le journal
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version=$(grep -m1 '^## Version:' "$ADDON.toc" | tr -d '\r' | sed 's/^## Version:[[:space:]]*//; s/[[:space:]]*$//')
+          case "$tag" in
+            "v$version"|"v$version"-*) ;;
+            *) echo "::error::L'étiquette $tag ne correspond pas à « ## Version: $version » du .toc"; exit 1 ;;
+          esac
+          case "$tag" in
+            *alpha*) rtype=alpha ;;
+            *beta*)  rtype=beta ;;
+            *)       rtype=release ;;
+          esac
+          # Entrée « ## <version> » (ou « ## <version> — ... ») de CHANGELOG-EN.md, jusqu'à la suivante
+          tr -d '\r' < CHANGELOG-EN.md | awk -v h="## $version" '
+            ($0 == h || index($0, h " ") == 1) { f = 1; next }
+            f && /^## / { exit }
+            f { print }' | sed -e '/./,$!d' > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::Pas d'entrée « ## $version » dans CHANGELOG-EN.md"; exit 1
+          fi
+          {
+            echo "TAG=$tag"
+            echo "LABEL=$ADDON ${tag#v}"
+            echo "RTYPE=$rtype"
+            echo "ZIP=$ADDON-$tag.zip"
+          } >> "$GITHUB_ENV"
+          echo "Version $version ($rtype), journal :"; cat notes.md
+
+      - name: Trouver la version de jeu sur CurseForge
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CF_API_TOKEN" ]; then echo "::error::Secret CF_API_TOKEN absent"; exit 1; fi
+          curl -sS --fail-with-body -H "X-Api-Token: $CF_API_TOKEN" \
+            https://wow.curseforge.com/api/game/versions > versions.json
+          ids=$(jq -c --arg n "$CF_GAME_VERSION" '[.[] | select(.name == $n) | .id]' versions.json)
+          if [ "$(jq length <<< "$ids")" -ne 1 ]; then
+            echo "::error::Version de jeu $CF_GAME_VERSION introuvable ou en double sur CurseForge : $ids"
+            jq -r '.[] | select(.name | startswith("1.6")) | "\(.id)  \(.name)  type=\(.gameVersionTypeID)"' versions.json
+            exit 1
+          fi
+          echo "CF_IDS=$ids" >> "$GITHUB_ENV"
+          echo "Version de jeu $CF_GAME_VERSION : $ids"
+
+      - name: Fabriquer le zip
+        run: |
+          set -euo pipefail
+          dir="build/$ADDON"
+          mkdir -p "$dir/Locales"
+          cp "$ADDON.toc" *.lua Bindings.xml LICENSE CHANGELOG-EN.md "$dir/"
+          cp Locales/*.lua "$dir/Locales/"
+          (cd build && zip -rX "../$ZIP" "$ADDON")
+          unzip -l "$ZIP"
+
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pre=""; [ "$RTYPE" != release ] && pre="--prerelease"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber     # relance du travail : on remplace le zip
+          else
+            gh release create "$TAG" "$ZIP" --title "$LABEL" --notes-file notes.md $pre
+          fi
+
+      - name: Envoyer sur CurseForge
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -n --rawfile cl notes.md --arg dn "$LABEL" --argjson gv "$CF_IDS" --arg rt "$RTYPE" \
+            '{changelog: $cl, changelogType: "markdown", displayName: $dn, gameVersions: $gv, releaseType: $rt}' \
+            > metadata.json
+          cat metadata.json
+          curl -sS --fail-with-body -H "X-Api-Token: $CF_API_TOKEN" \
+            -F "metadata=<metadata.json" -F "file=@$ZIP" \
+            "https://wow.curseforge.com/api/projects/$CF_PROJECT/upload-file"
+          echo

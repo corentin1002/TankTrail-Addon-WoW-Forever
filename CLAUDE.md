@@ -21,7 +21,8 @@ le même passage, avant de refaire le zip :
 **Le développement se fait en français** (conversation, commentaires, `CHANGELOG.md`, ce fichier). Textes
 **publiés** en anglais :
 - `CHANGELOG-EN.md` : journal anglais **par version publiée** ; à chaque nouvelle version (`## Version:` du
-  `.toc` augmenté), une entrée qui résume les entrées françaises. Publié par le packager (`.pkgmeta`).
+  `.toc` augmenté), une entrée `## <version>` qui résume les entrées françaises. Publiée par l'Action de
+  publication (journal du fichier CurseForge et de la release GitHub).
 - `CURSEFORGE.md` : nom, résumé d'une phrase, description et champs du formulaire CurseForge.
 - `README.md` : présentation (dépôt GitHub).
 
@@ -40,20 +41,31 @@ le même passage, avant de refaire le zip :
 - Sans interpréteur Lua, la syntaxe ne peut pas être vérifiée avant le jeu : relire soigneusement.
 - Fichiers hors du jeu : `README.md`, `CHANGELOG.md` (français), `CHANGELOG-EN.md` (anglais), `CURSEFORGE.md`,
   `CLAUDE.md`, `CLAUDE.local.md` (non suivi), `LICENSE` (MIT), `Media\` (avatar CurseForge et son script),
-  `.pkgmeta`, `.gitignore`, `.gitattributes`.
+  `.pkgmeta`, `.github\workflows\release.yml` (publication automatique), `.gitignore`, `.gitattributes`.
 
 ## Déployer et tester
 
 - **Dossier du jeu** : seulement ce que WoW charge : `TankTrail.toc`, `*.lua`, `Locales\*.lua`, `Bindings.xml`.
-- **Zip d'une version publiée** (CurseForge, release GitHub) : depuis l'étiquette git `v<version>`, dossier
-  `TankTrail/` à la racine avec `.toc`, `.lua`, `Locales/*.lua`, `Bindings.xml`, `LICENSE`, `CHANGELOG-EN.md` ;
-  chemins en `/` dans le zip.
+- **Publier une version : automatique.** Pousser l'étiquette git `v<version>` lance la GitHub Action
+  `.github/workflows/release.yml` (script maison, pas le BigWigs Packager : celui-ci ne sait pas nommer le
+  fichier « TankTrail 1.1.0 »). Elle vérifie que l'étiquette = `## Version:` du `.toc` et que
+  `CHANGELOG-EN.md` a une entrée `## <version>`, fabrique `TankTrail-v<version>.zip` (dossier `TankTrail/` avec
+  `.toc`, `.lua`, `Locales/*.lua`, `Bindings.xml`, `LICENSE`, `CHANGELOG-EN.md`), crée la release GitHub
+  « TankTrail <version> » et envoie sur CurseForge (nom « TankTrail <version> », version de jeu 1.60.1, type
+  Release, journal = l'entrée de la version). Secret GitHub nécessaire : `CF_API_TOKEN`. Étiquette
+  `-beta…` / `-alpha…` : bêta / alpha. Sur CurseForge, laisser « Automatic Packaging » sur « No automatic
+  packaging » (sinon double envoi). Avant l'étiquette : `## Version:` augmenté, entrée `CHANGELOG-EN.md`,
+  testé en jeu, commit poussé. Vérifier ensuite l'onglet Actions du dépôt et la page Files de CurseForge.
+  `.pkgmeta` n'est plus utilisé par l'Action (gardé pour qui voudrait le packager).
+- La page CurseForge (description) n'est pas mise à jour par l'Action : la recopier à la main depuis
+  `CURSEFORGE.md` si elle change.
 - Commandes exactes : `CLAUDE.local.md`.
 - Fichier modifié : `/reload` suffit. Fichier ajouté/supprimé/renommé ou `.toc` modifié : **relancer WoW**.
 - Commandes en jeu : `/tt` (aide), `/tt test` (cadre hors donjon avec sa propre cible), `/tt diag`, `/tt options`.
 
-Version : `## Version:` du `.toc` (1.0.0 : première version publique). L'augmenter à chaque publication, avec
-une entrée dans `CHANGELOG-EN.md` et une étiquette git `v<version>`.
+Version : `## Version:` du `.toc` (1.0.0 : première version publique, envoyée à la main ; 1.1.0 : première
+par l'Action). L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette git
+`v<version>`.
 
 ## Carte du code
 
@@ -63,14 +75,14 @@ Tous les fichiers partagent l'espace de noms : `local ADDON_NAME, ns = ...`. Ord
 |---|---|
 | `Locale.lua` | Registre des langues, choix d'après `GetLocale()` (`ns.SelectLocale`, appelé en tête de `TankTrail.lua`), repli sur l'anglais pour un texte manquant. **Explique comment ajouter une langue.** |
 | `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua` | Une langue par fichier : `clients` (codes GetLocale) et `L` (tous les textes affichés ; `L.help` = lignes de `/tt`). Le français est la langue d'origine. |
-| `TankTrail.lua` | Tout le fonctionnement : bouton sécurisé `TankTrailButton` (zone de clic invisible, `type1=target`, `unit=<tank>target`) + visuel non protégé `content` ; détection du tank ; surbrillance (portes `redGate` / `greenGate`) ; verrouillage et glisser ; menu clic droit ; menu du portrait (`Menu.ModifyMenu`) ; `/tt` ; diagnostic ; événements. Expose `ns.SetManualTank`, `ns.SetRaid`, `ns.SetPortrait`, `ns.SetTest`, `ns.SetLocked`, `ns.ResetPosition`, `ns.TankStatus`, `ns.GetDB`, `ns.Print`. |
+| `TankTrail.lua` | Tout le fonctionnement : bouton sécurisé `TankTrailButton` (zone de clic invisible, `type1=target`, `unit=<tank>target`) + visuel non protégé `content` ; détection du tank ; surbrillance (portes `redGate` / `greenGate`) ; verrouillage et glisser ; menu clic droit ; menu du portrait (`Menu.ModifyMenu`) ; `/tt` ; diagnostic ; événements. Expose `ns.SetManualTank`, `ns.SetRaid`, `ns.SetPortrait`, `ns.SetScale`, `ns.ScaleText`, `ns.SetSound`, `ns.SetTest`, `ns.SetLocked`, `ns.ResetPosition`, `ns.TankStatus`, `ns.GetDB`, `ns.Print`. |
 | `Options.lua` | Page Options > AddOns > TankTrail (cases et boutons qui appellent les `ns.*`). Ne touche jamais au bouton sécurisé. |
 | `Minimap.lua` | Bouton sur le contour de la minimap (non sécurisé) : clic gauche = options, clic droit = mode test, glisser = déplacer. Créé à `PLAYER_LOGIN`. Expose `ns.SetMinimapShown`, `ns.IsMinimapShown`. Icône du jeu `Ability_Defend` (permise dans le jeu). |
 | `Bindings.xml` | Raccourci « Cibler la cible du tank » (`CLICK TankTrailButton:LeftButton`), chargé automatiquement par le jeu. |
 
 ### Règles du bouton sécurisé (ne pas casser)
 
-- Toute action protégée sur `TankTrailButton` (`SetAttribute`, `Show/Hide`, `SetPoint`, `SetSize`,
+- Toute action protégée sur `TankTrailButton` (`SetAttribute`, `Show/Hide`, `SetPoint`, `SetSize`, `SetScale`,
   `RegisterForDrag`, `StartMoving`) passe par `ApplySecure()` / `RestorePosition()` / les gestionnaires de glisser,
   qui vérifient `InCombatLockdown()`. En combat : mis en attente (`S.pending`, `S.needPos`), appliqué à
   `PLAYER_REGEN_ENABLED`.
@@ -80,7 +92,7 @@ Tous les fichiers partagent l'espace de noms : `local ADDON_NAME, ns = ...`. Ord
 
 ### Sauvegarde `TankTrailDB`
 
-`locked`, `raid`, `portrait`, `manualTank` (nom du tank forcé), `pos` (`{ point, relPoint, x, y }`), `version`
+`locked`, `raid`, `portrait`, `scale` (0,5 à 2), `sound` (son d'alerte), `manualTank` (nom du tank forcé), `pos` (`{ point, relPoint, x, y }`), `version`
 (2 : portrait activé par défaut), `minimap` (`{ angle, hide }`, créé par `Minimap.lua`). Migration dans `LoadDB()`.
 
 ## Conventions

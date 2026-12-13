@@ -65,6 +65,12 @@ ns.RegisterLocale("de", {
         minimapState     = "Minimap-Knopf: %s",
         minimapError     = "Minimap-Knopf nicht verfügbar: %s",
         optMinimap       = "Knopf an der Minimap anzeigen",
+        soundState       = "Warnton: %s",
+        scaleState       = "Rahmengröße: %s",
+        scaleUsage       = "Größe: /tt scale 0.5 bis 2 (oder 50 bis 200).",
+        optSound         = "Ton, wenn Sie etwas anderes angreifen",
+        optSoundHelp     = "im Kampf, wenn das Spiel es erkennen lässt",
+        optScale         = "Rahmengröße:",
 
         -- Hilfe (/tt)
         helpTitle        = "Befehle:",
@@ -78,6 +84,8 @@ ns.RegisterLocale("de", {
             "  /tt diag — was der Client über das Ziel des Tanks liefert",
             "  /tt options — Seite unter Optionen > AddOns",
             "  /tt minimap on | off — Minimap-Knopf (%s)",
+            "  /tt scale 0.5 bis 2 — Rahmengröße (%s)",
+            "  /tt sound on | off — Ton, wenn Sie etwas anderes angreifen, im Kampf (%s)",
         },
 
         -- Diagnose (/tt diag)
@@ -93,6 +101,10 @@ ns.RegisterLocale("de", {
         hlReadable       = "lesbar",
         hlSecretOk       = "geheim (vom Client umgewandelt)",
         hlSecretKo       = "geheim, Umwandlung nicht möglich",
+        hlNoTarget       = "neutral (Sie haben kein Ziel)",
+        hlFriendly       = "neutral (der Tank zielt auf einen Verbündeten)",
+        diagBar          = "Lebensbalken: %s",
+        barHidden        = "versteckt (Leben nicht lesbar)",
 
         -- Optionsseite
         optVersion       = "Version: %s",

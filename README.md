@@ -13,7 +13,9 @@ tank's target — in combat too.
 - Tank's target at a glance: mob name, raid marker, level and classification (elite, rare, boss), health bar
   and portrait (optional).
 - **Red pulsing border**: your target is not the tank's. **Green**: same target. **Greyed out**: the tank has no
-  target.
+  target. Neutral when you have no target or when the tank targets an ally.
+- Optional alert sound when you switch to another mob than the tank's (in combat).
+- Adjustable frame size (50 % to 200 %).
 - **Left-click** the frame (or use the key binding) to target the tank's target, in or out of combat.
 - Automatic tank detection: forced tank, then the TANK role, then the Main Tank assignment. You can force a tank
   with `/tt tank <Name>` or by right-clicking their portrait > **TankTrail: set as tank**.
@@ -35,6 +37,8 @@ tank's target — in combat too.
 | `/tt raid on\|off` | Also active in raid instances |
 | `/tt portrait on\|off` | Show the mob portrait |
 | `/tt minimap on\|off` | Show the minimap button |
+| `/tt scale 0.5`–`2` | Frame size (or `50`–`200`) |
+| `/tt sound on\|off` | Alert sound when you hit another mob than the tank's, in combat |
 | `/tt test` | Show the frame outside instances with your own target, to place it |
 | `/tt options` | Open the TankTrail page in Options > AddOns |
 | `/tt diag` | Print what the client returns about the tank's target |

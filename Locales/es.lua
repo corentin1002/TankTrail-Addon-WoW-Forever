@@ -65,6 +65,12 @@ ns.RegisterLocale("es", {
         minimapState     = "botón del minimapa: %s",
         minimapError     = "botón del minimapa no disponible: %s",
         optMinimap       = "Mostrar el botón en el minimapa",
+        soundState       = "sonido de alerta: %s",
+        scaleState       = "tamaño del marco: %s",
+        scaleUsage       = "tamaño: /tt scale 0.5 a 2 (o 50 a 200).",
+        optSound         = "Sonido al atacar otra cosa",
+        optSoundHelp     = "en combate, si el juego permite saberlo",
+        optScale         = "Tamaño del marco:",
 
         -- Ayuda (/tt)
         helpTitle        = "comandos:",
@@ -78,6 +84,8 @@ ns.RegisterLocale("es", {
             "  /tt diag — lo que el cliente devuelve sobre el objetivo del tanque",
             "  /tt options — página en Opciones > Accesorios",
             "  /tt minimap on | off — botón del minimapa (%s)",
+            "  /tt scale 0.5 a 2 — tamaño del marco (%s)",
+            "  /tt sound on | off — sonido al atacar otra cosa, en combate (%s)",
         },
 
         -- Diagnóstico (/tt diag)
@@ -93,6 +101,10 @@ ns.RegisterLocale("es", {
         hlReadable       = "legible",
         hlSecretOk       = "secreto (convertido por el cliente)",
         hlSecretKo       = "secreto, no se puede convertir",
+        hlNoTarget       = "neutro (no tienes objetivo)",
+        hlFriendly       = "neutro (el tanque apunta a un aliado)",
+        diagBar          = "barra de salud: %s",
+        barHidden        = "oculta (salud ilegible)",
 
         -- Página de opciones
         optVersion       = "Versión: %s",

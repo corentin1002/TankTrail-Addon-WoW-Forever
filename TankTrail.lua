@@ -38,9 +38,14 @@ local DEFAULTS = {
     locked     = true,     -- verrouillé par défaut : le clic gauche sert au ciblage
     raid       = false,    -- actif aussi en instance de raid
     portrait   = true,     -- portrait du mob (désactivable)
+    scale      = 1,        -- taille du cadre (0,5 à 2)
+    sound      = false,    -- son quand je tape autre chose que le tank (en combat)
     manualTank = nil,      -- nom du tank forcé par /tt tank <Nom>
     pos        = nil,      -- { point, relPoint, x, y }
 }
+
+local SCALE_MIN, SCALE_MAX = 0.5, 2
+local SOUND_GAP = 1.5      -- secondes minimum entre deux sons d'alerte
 
 local db                       -- TankTrailDB (après ADDON_LOADED)
 
@@ -53,7 +58,15 @@ local S = {
     wantShown = false,     -- le cadre doit-il être visible ?
     pending   = false,     -- changement sécurisé en attente de la fin du combat
     applied   = nil,       -- valeur de l'attribut "unit" réellement posée sur le bouton
+    appliedUnlocked = nil, -- état « déverrouillé » réellement posé sur le bouton
+    appliedShown    = nil, -- visibilité réellement posée sur le bouton
     needPos   = true,      -- position/taille à (ré)appliquer hors combat
+    alertOn   = false,     -- alerte rouge affichée (valeur lisible) : pour le son
+    lastSound = nil,       -- moment du dernier son d'alerte
+    portraitKey = nil,     -- mob dont le portrait est dessiné (GUID, false si illisible)
+    portraitOk  = nil,     -- le dernier dessin du portrait a réussi
+    portraitTime = 0,      -- moment du dernier dessin du portrait
+    barMode   = "-",       -- état de la barre de vie (pour /tt diag)
 }
 
 ---------------------------------------------------------------------------
@@ -366,6 +379,7 @@ local function RestorePosition()
     if InCombat() then S.needPos = true; return end        -- [protégé] SetSize/SetPoint
     S.needPos = false
     local pos = (type(db.pos) == "table" and type(db.pos[1]) == "string") and db.pos or DEFAULT_POS
+    btn:SetScale(db.scale or 1)                                              -- [protégé]
     btn:SetSize(WIDTH, HEIGHT)
     btn:ClearAllPoints()
     if not pcall(btn.SetPoint, btn, pos[1], UIParent, pos[2], tonumber(pos[3]) or 0, tonumber(pos[4]) or 0) then
@@ -374,18 +388,25 @@ local function RestorePosition()
 end
 
 -- Pose les attributs sécurisés, l'état du glisser et la visibilité du bouton.
--- En combat : ne fait RIEN de protégé, note simplement le changement en attente.
+-- En combat : ne fait RIEN de protégé, note seulement s'il reste un changement à
+-- appliquer (S.pending), pour n'annoncer « après le combat » que si c'est vrai.
 local function ApplySecure()
-    if InCombat() then S.pending = true; return end
-    S.pending = false
-    if S.needPos then RestorePosition() end
-
     local unitAttr = TankTargetToken()
     local unlocked = not db.locked
+
+    if InCombat() then
+        S.pending = S.needPos or unitAttr ~= S.applied
+            or unlocked ~= S.appliedUnlocked or S.wantShown ~= S.appliedShown
+        return
+    end
+    S.pending = false
+    if S.needPos then RestorePosition() end
 
     btn:SetAttribute("unit", unitAttr)                                       -- [protégé]
     btn:SetAttribute("type1", (unitAttr and not unlocked) and "target" or nil) -- [protégé]
     S.applied = unitAttr
+    S.appliedUnlocked = unlocked
+    S.appliedShown = S.wantShown
 
     if unlocked then
         btn:RegisterForDrag("LeftButton")                                     -- [protégé]
@@ -406,8 +427,22 @@ end
 
 S.highlight = "?"     -- mode de la dernière surbrillance (pour /tt diag)
 
+-- Son d'alerte (option), au plus un toutes les SOUND_GAP secondes.
+local function PlayAlertSound()
+    local now = GetTime and GetTime() or 0
+    if S.lastSound and now - S.lastSound < SOUND_GAP then return end
+    S.lastSound = now
+    local kit = SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959
+    if PlaySound then pcall(PlaySound, kit, "Master") end
+end
+
 -- Valeurs lisibles : on ouvre ou ferme les portes directement.
+-- Le son ne joue qu'au passage au rouge, en combat (jamais avec une valeur secrète :
+-- on ne sait pas alors si l'alerte est allumée).
 local function SetAlert(on, green)
+    on = on and true or false
+    if on and not S.alertOn and db and db.sound and InCombat() then PlayAlertSound() end
+    S.alertOn = on
     redGate:SetAlpha(on and 1 or 0)
     greenGate:SetAlpha(green and 1 or 0)
     if on then
@@ -430,10 +465,56 @@ local function GateFromSecret(gate, bool, whenTrue, whenFalse)
     return false
 end
 
+-- Oublie le portrait dessiné : il sera redessiné au prochain affichage.
+local function ResetPortrait()
+    S.portraitKey, S.portraitOk = nil, nil
+end
+
+-- Dessine le portrait de `unit` seulement si le mob a changé (GUID lisible),
+-- sinon au plus une fois par seconde. Renvoie true si le portrait est affichable.
+local function DrawPortrait(unit)
+    local guid = Safe(UnitGUID, unit)
+    local key = (type(guid) == "string") and guid or false
+    local now = GetTime and GetTime() or 0
+    if S.portraitOk ~= nil and key == S.portraitKey
+       and (key or now - S.portraitTime < 1) then
+        return S.portraitOk
+    end
+    S.portraitOk = pcall(SetPortraitTexture, portrait, unit) and true or false
+    S.portraitKey, S.portraitTime = key, now
+    return S.portraitOk
+end
+
+-- Barre de vie. La vie peut être secrète : on la donne alors telle quelle à la
+-- barre (comme le nom à SetText) ; le client sait souvent l'afficher.
+local function UpdateBar(unit)
+    local okH, hp = pcall(UnitHealth, unit)
+    local okM, mx = pcall(UnitHealthMax, unit)
+    local shown = false
+    if okH and okM and hp ~= nil and mx ~= nil then
+        if not issecret(hp) and not issecret(mx) then
+            if type(hp) == "number" and type(mx) == "number" and mx > 0 then
+                bar:SetMinMaxValues(0, mx)
+                bar:SetValue(hp)
+                shown = true
+            end
+            S.barMode = shown and L.hlReadable or L.barHidden
+        else
+            shown = pcall(bar.SetMinMaxValues, bar, 0, mx) and pcall(bar.SetValue, bar, hp) and true or false
+            S.barMode = shown and L.hlSecretOk or L.hlSecretKo
+        end
+    else
+        S.barMode = L.barHidden
+    end
+    bar:SetShown(shown)
+end
+
 local function ClearMob()
     raidIcon:Hide()
     portrait:Hide()
+    ResetPortrait()
     bar:Hide()
+    S.barMode = "-"
     mobInfo:SetText("")
     Layout(false)
     PlaceMobName(false, false)
@@ -497,7 +578,7 @@ local function Refresh()
     -- Portrait (option)
     local showPortrait = false
     if db.portrait and SetPortraitTexture then
-        showPortrait = pcall(SetPortraitTexture, portrait, tt) and true or false
+        showPortrait = DrawPortrait(tt)
     end
     portrait:SetShown(showPortrait)
     Layout(showPortrait)
@@ -532,18 +613,23 @@ local function Refresh()
         mobName:SetTextColor(1, 1, 1)
     end
 
-    -- Vie (seulement si lisible)
-    local hp, mx = Safe(UnitHealth, tt), Safe(UnitHealthMax, tt)
-    if type(hp) == "number" and type(mx) == "number" and mx > 0 then
-        bar:SetMinMaxValues(0, mx)
-        bar:SetValue(hp)
-        bar:Show()
-    else
-        bar:Hide()
-    end
+    -- Vie
+    UpdateBar(tt)
 
     -- Surbrillance : ma cible == cible du tank ?
     SetBorder(0.6, 0.6, 0.6)            -- bordure de base ; rouge/vert viennent des portes
+
+    -- Pas d'alerte si je n'ai aucune cible (je ne tape rien), ni si le tank vise
+    -- un allié (pas un mob à attaquer). Seulement quand c'est lisible avec certitude.
+    local okMine, mine = pcall(UnitExists, "target")
+    local noTargetMine = okMine and not issecret(mine) and not mine
+    local friendly = Safe(UnitCanAttack, "player", tt) == false
+    if noTargetMine or friendly then
+        S.highlight = noTargetMine and L.hlNoTarget or L.hlFriendly
+        SetAlert(false, false)
+        return
+    end
+
     local okSame, same = pcall(UnitIsUnit, "target", tt)
     if not okSame then
         S.highlight = L.hlError
@@ -553,6 +639,7 @@ local function Refresh()
         SetAlert(not same, same and true or false)
     else
         -- Booléen secret : true = même cible -> vert ; false -> rouge pulsant.
+        S.alertOn = false                -- état inconnu : pas de son possible
         local okR = GateFromSecret(redGate, same, 0, 1)
         local okG = GateFromSecret(greenGate, same, 1, 0)
         if okR then
@@ -714,6 +801,7 @@ local function Diag()
     Print("C_CurveUtil.EvaluateColorValueFromBoolean : " .. Has(type(EvalBool) == "function") ..
           ", SetAlphaFromBoolean : " .. Has(redGate.SetAlphaFromBoolean))
     Print(L.diagHighlight:format(tostring(S.highlight)))
+    Print(L.diagBar:format(tostring(S.barMode)))
     Print(L.diagButton:format(tostring(btn:GetAttribute("unit")), tostring(btn:GetAttribute("type1"))))
 end
 
@@ -723,10 +811,12 @@ end
 
 local function Help()
     Print(L.helpTitle)
-    -- lignes 4, 5 et 9 : état actuel du raid, du portrait et du bouton de la minimap (mots des commandes : on / off)
+    -- lignes 4, 5, 9, 10 et 11 : état actuel du raid, du portrait, du bouton de la minimap,
+    -- de la taille et du son (mots des commandes : on / off)
     local minimapOn = not (ns.IsMinimapShown and not ns.IsMinimapShown())
     local state = { [4] = db.raid and "on" or "off", [5] = db.portrait and "on" or "off",
-                    [9] = minimapOn and "on" or "off" }
+                    [9] = minimapOn and "on" or "off", [10] = ns.ScaleText(),
+                    [11] = db.sound and "on" or "off" }
     for i, line in ipairs(L.help) do
         Print(state[i] and line:format(state[i]) or line)
     end
@@ -819,8 +909,40 @@ end
 
 function ns.SetPortrait(on)
     db.portrait = on and true or false
+    ResetPortrait()
     Print(L.portraitState:format(db.portrait and L.enabled or L.disabled))
     Refresh()
+end
+
+function ns.SetSound(on)
+    db.sound = on and true or false
+    Print(L.soundState:format(db.sound and L.enabled or L.disabled))
+end
+
+-- Taille du cadre en pourcentage, pour l'affichage (« 100 % »).
+function ns.ScaleText()
+    return ("%d %%"):format(math.floor((db and db.scale or 1) * 100 + 0.5))
+end
+
+-- v : 0,5 à 2 (ou 50 à 200, en pourcentage). Le centre du cadre ne bouge pas :
+-- la position enregistrée est exprimée à l'échelle du cadre, on la convertit.
+function ns.SetScale(v)
+    v = tonumber(v)
+    if not v then Print(L.scaleUsage); return false end
+    if v > 3 then v = v / 100 end
+    v = math.floor(v * 20 + 0.5) / 20                     -- pas de 5 %
+    v = math.max(SCALE_MIN, math.min(SCALE_MAX, v))
+    local old = db.scale or 1
+    if v ~= old then
+        local pos = (type(db.pos) == "table" and type(db.pos[1]) == "string") and db.pos or DEFAULT_POS
+        db.pos = { pos[1], pos[2], (tonumber(pos[3]) or 0) * old / v, (tonumber(pos[4]) or 0) * old / v }
+        db.scale = v
+        S.needPos = true
+        ApplySecure()          -- en combat : appliqué à la fin du combat
+    end
+    Print(L.scaleState:format(ns.ScaleText()))
+    if S.pending then Print(L.appliedAfterCombat) end
+    return true
 end
 
 function ns.SetTest(on)
@@ -872,6 +994,15 @@ SlashCmdList.TANKTRAIL = function(msg)
         ns.SetRaid(rest:lower() == "on")
     elseif cmd == "portrait" then
         ns.SetPortrait(rest:lower() == "on")
+    elseif cmd == "scale" then
+        if rest == "" then
+            Print(L.scaleState:format(ns.ScaleText()))
+            Print(L.scaleUsage)
+        else
+            ns.SetScale((rest:gsub(",", ".")))
+        end
+    elseif cmd == "sound" then
+        ns.SetSound(rest:lower() == "on")
     elseif cmd == "minimap" then
         if ns.SetMinimapShown then ns.SetMinimapShown(rest:lower() == "on") end
     elseif cmd == "test" then
@@ -904,6 +1035,9 @@ local function LoadDB()
     if type(db.locked) ~= "boolean" then db.locked = true end
     if type(db.raid) ~= "boolean" then db.raid = false end
     if type(db.portrait) ~= "boolean" then db.portrait = true end
+    if type(db.sound) ~= "boolean" then db.sound = false end
+    db.scale = tonumber(db.scale) or 1
+    if db.scale < SCALE_MIN or db.scale > SCALE_MAX then db.scale = 1 end
     -- v2 : le portrait passe activé par défaut (les anciennes sauvegardes avaient false)
     if (tonumber(db.version) or 1) < 2 then
         db.portrait = true
@@ -928,10 +1062,15 @@ handlers.GROUP_ROSTER_UPDATE    = Evaluate
 handlers.PLAYER_ROLES_ASSIGNED  = Evaluate
 handlers.PARTY_MEMBERS_CHANGED  = Evaluate     -- anciens clients
 handlers.RAID_ROSTER_UPDATE     = Evaluate     -- anciens clients
-handlers.PLAYER_TARGET_CHANGED  = Refresh
 handlers.RAID_TARGET_UPDATE     = Refresh
 
+function handlers.PLAYER_TARGET_CHANGED()
+    if S.test then ResetPortrait() end      -- en test, la cible du tank est la mienne
+    Refresh()
+end
+
 function handlers.UNIT_TARGET(unit)
+    if unit == S.tank then ResetPortrait() end
     if unit == S.tank or unit == "player" then Refresh() end
 end
 
@@ -943,6 +1082,8 @@ end
 -- Déclenché juste AVANT le verrouillage de combat : dernière chance de
 -- reverrouiller le cadre (attributs et glisser) proprement.
 function handlers.PLAYER_REGEN_DISABLED()
+    -- le son peut retentir dès le début du combat si je tape déjà autre chose
+    S.alertOn = false
     if db and not db.locked then
         SetLocked(true, true)
         Print(L.combatRelocked)

@@ -18,3 +18,4 @@ ignore:
   - .gitignore
   - .gitattributes
   - .pkgmeta
+  - .github

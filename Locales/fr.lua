@@ -65,6 +65,12 @@ ns.RegisterLocale("fr", {
         minimapState     = "bouton de la minimap : %s",
         minimapError     = "bouton de la minimap indisponible : %s",
         optMinimap       = "Afficher le bouton sur la minimap",
+        soundState       = "son d'alerte : %s",
+        scaleState       = "taille du cadre : %s",
+        scaleUsage       = "taille : /tt scale 0.5 à 2 (ou 50 à 200).",
+        optSound         = "Son quand vous tapez autre chose",
+        optSoundHelp     = "en combat, si le jeu permet de le savoir",
+        optScale         = "Taille du cadre :",
 
         -- Aide (/tt)
         helpTitle        = "commandes :",
@@ -78,6 +84,8 @@ ns.RegisterLocale("fr", {
             "  /tt diag — ce que le client renvoie sur la cible du tank",
             "  /tt options — page dans Options > AddOns",
             "  /tt minimap on | off — bouton de la minimap (%s)",
+            "  /tt scale 0.5 à 2 — taille du cadre (%s)",
+            "  /tt sound on | off — son quand vous tapez autre chose, en combat (%s)",
         },
 
         -- Diagnostic (/tt diag)
@@ -93,6 +101,10 @@ ns.RegisterLocale("fr", {
         hlReadable       = "lisible",
         hlSecretOk       = "secret (converti par le client)",
         hlSecretKo       = "secret, conversion impossible",
+        hlNoTarget       = "neutre (vous n'avez pas de cible)",
+        hlFriendly       = "neutre (le tank vise un allié)",
+        diagBar          = "barre de vie : %s",
+        barHidden        = "cachée (vie illisible)",
 
         -- Page d'options
         optVersion       = "Version : %s",

@@ -25,7 +25,8 @@ Always hit what your tank hits: see the tank's target, get a red warning when yo
 ### What it shows
 
 - The tank's target: mob name, raid marker, level and classification (elite, rare, boss), health bar and an optional portrait.
-- A **red pulsing border** when your target is not the tank's, **green** when you are on the same mob, greyed out when the tank has no target.
+- A **red pulsing border** when your target is not the tank's, **green** when you are on the same mob, greyed out when the tank has no target. Neutral when you have no target or when the tank targets an ally.
+- Optional **alert sound** when you switch to another mob than the tank's (in combat, when the game lets the addon know).
 - It keeps working when WoW Forever hides some values: the client itself lights the red or green border.
 
 ### One click to follow the tank
@@ -41,12 +42,12 @@ Always hit what your tank hits: see the tank's target, get a red warning when yo
 
 ### Settings and commands
 
-- **Options > AddOns > TankTrail** (`/tt options`): lock the frame, test mode, portrait, raids, reset position, forced tank, key binding.
+- **Options > AddOns > TankTrail** (`/tt options`): lock the frame, test mode, portrait, raids, alert sound, frame size, reset position, forced tank, key binding.
 - Right-click the frame (out of combat): lock, unlock, reset position.
 - **Minimap button**: left-click opens the options, right-click toggles test mode to place the frame, drag to move it.
 - `/tt lock` / `/tt unlock` — lock or move the frame
 - `/tt tank <Name>` / `/tt tank` / `/tt tank auto` — force the tank, use your target, back to automatic
-- `/tt raid on|off`, `/tt portrait on|off`, `/tt minimap on|off`, `/tt reset`
+- `/tt raid on|off`, `/tt portrait on|off`, `/tt minimap on|off`, `/tt sound on|off`, `/tt scale 0.5-2`, `/tt reset`
 - `/tt test` — show the frame outside instances with your own target, to place it
 - `/tt diag` — what the client returns about the tank's target (useful to report a problem)
 

@@ -5,6 +5,38 @@ changé**. Les plus récentes en haut.
 
 ---
 
+## 13/12/2026 — « On peut faire de la release automatique ? On tag le commit, et ça l'envoie sur Curse »
+
+- Nouvelle **publication automatique** : pousser une étiquette `v<version>` sur GitHub lance une GitHub Action
+  (`.github/workflows/release.yml`) qui fabrique le zip, crée la release GitHub et envoie le fichier sur
+  CurseForge **au même format que la 1.0.0** : nom « TankTrail 1.1.0 », version de jeu 1.60.1, type Release,
+  journal anglais de la version. Elle refuse de publier si l'étiquette ne correspond pas à la version du `.toc`
+  ou si `CHANGELOG-EN.md` n'a pas d'entrée pour cette version.
+- Le BigWigs Packager prévu au départ n'est pas utilisé : il nomme le fichier « v1.1.0 » sans pouvoir garder le
+  format « TankTrail 1.0.0 ».
+- `.toc` : numéro du projet CurseForge (`## X-Curse-Project-ID`) et version **1.1.0** (prochaine publication,
+  avec les améliorations ci-dessous). `CHANGELOG-EN.md`, `README.md` et `CURSEFORGE.md` complétés pour la 1.1.0.
+- Aucun changement dans le jeu. Première publication par l'Action : version 1.1.0, le 13/12/2026.
+
+## 13/12/2026 — « Applique les propositions » (relecture du code)
+
+- **Plus d'alerte rouge quand vous n'avez aucune cible** : le cadre reste neutre (vous ne tapez rien). Avant, il
+  clignotait en rouge en continu hors combat.
+- **Plus d'alerte quand le tank vise un allié** (soigneur, joueur inspecté) : cadre neutre.
+- **Barre de vie** : quand la vie est « secrète » (WoW Forever), elle est maintenant donnée telle quelle à la
+  barre ; si le client sait l'afficher, la barre apparaît. Sinon, rien ne change (barre cachée). `/tt diag`
+  indique l'état de la barre.
+- **Taille du cadre** : `/tt scale 0.5` à `2` (ou `50` à `200`), ou boutons − / + dans la page d'options. Le
+  centre du cadre ne bouge pas. En combat, appliqué à la fin du combat.
+- **Son d'alerte (option, désactivé par défaut)** : `/tt sound on|off` ou case dans les options. Un son quand
+  vous passez sur un autre mob que le tank, en combat seulement. Ne fonctionne que si le jeu laisse lire la
+  comparaison des cibles (« surbrillance : lisible » dans `/tt diag`) ; avec une valeur secrète, pas de son.
+- Le message « appliqué à la fin du combat » ne s'affiche plus quand rien ne change vraiment.
+- Le portrait du mob n'est plus redessiné toutes les 0,2 s, seulement quand la cible du tank change.
+- Aide `/tt` et page d'options complétées ; textes dans les 5 langues.
+- Sauvegarde : deux réglages en plus, `scale` et `sound`, ajoutés automatiquement (rien à faire).
+- Testé en jeu le 13/12/2026 : fonctionne.
+
 ## 01/12/2026 — « Ajoute une icône sur la minimap »
 
 - Nouveau **bouton sur le contour de la minimap** (icône de bouclier du jeu) :

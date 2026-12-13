@@ -87,9 +87,28 @@ local function BuildPanel()
         function(on) ns.SetRaid(on) end)
     ui.minimap = Check(p, ui.raid, L.optMinimap, nil,
         function(on) if ns.SetMinimapShown then ns.SetMinimapShown(on) end end)
+    ui.sound = Check(p, ui.minimap, L.optSound, L.optSoundHelp,
+        function(on) ns.SetSound(on) end)
+
+    -- Taille du cadre : boutons - / + (pas de 10 %)
+    local scaleLabel = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    scaleLabel:SetPoint("TOPLEFT", ui.sound, "BOTTOMLEFT", 4, -10)
+    scaleLabel:SetText(L.optScale)
+    local function StepScale(step)
+        local db = ns.GetDB and ns.GetDB()
+        if db then ns.SetScale((db.scale or 1) + step) end
+        p.Sync()
+    end
+    local minus = Button(p, "-", 26, function() StepScale(-0.1) end)
+    minus:SetPoint("LEFT", scaleLabel, "RIGHT", 10, 0)
+    ui.scale = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    ui.scale:SetPoint("LEFT", minus, "RIGHT", 6, 0)
+    ui.scale:SetWidth(50)
+    local plus = Button(p, "+", 26, function() StepScale(0.1) end)
+    plus:SetPoint("LEFT", ui.scale, "RIGHT", 6, 0)
 
     local reset = Button(p, L.optReset, 200, function() ns.ResetPosition() end)
-    reset:SetPoint("TOPLEFT", ui.minimap, "BOTTOMLEFT", 4, -8)
+    reset:SetPoint("TOPLEFT", scaleLabel, "BOTTOMLEFT", 0, -12)
 
     -- Tank
     last = Text(p, reset, "GameFontNormal", L.optTank, 18, -4)
@@ -132,6 +151,7 @@ local function BuildPanel()
         "|cffffd100" .. L.optCommands .. "|r",
         "  /tt lock | unlock   /tt tank <" .. L.nameWord .. "> | auto   /tt reset",
         "  /tt raid on | off   /tt portrait on | off   /tt minimap on | off",
+        "  /tt sound on | off   /tt scale 0.5 - 2",
         "  /tt test   /tt diag   /tt options",
     }, "\n"), 18)
 
@@ -144,6 +164,8 @@ local function BuildPanel()
         ui.portrait:SetChecked(db.portrait)
         ui.raid:SetChecked(db.raid)
         ui.minimap:SetChecked(not (ns.IsMinimapShown and not ns.IsMinimapShown()))
+        ui.sound:SetChecked(db.sound)
+        ui.scale:SetText(ns.ScaleText())
         if not edit:HasFocus() then edit:SetText(db.manualTank or "") end
         ui.status:SetText(L.optCurrentTank:format("|cffffffff" .. ns.TankStatus() .. "|r"))
         local key = GetBindingKey and GetBindingKey(BINDING)
