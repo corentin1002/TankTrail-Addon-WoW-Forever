@@ -50,10 +50,11 @@ ns.RegisterLocale("en", {
 
         -- Settings
         raidState        = "raid: %s",
+        worldState       = "outside dungeons, in a group: %s",
         portraitState    = "portrait: %s",
         enabled          = "on",
         disabled         = "off",
-        testOn           = "test mode: the frame follows your target. /tt test to leave.",
+        testOn           = "test mode: the frame follows your target and previews the warning (red, then green). /tt test to leave.",
         testOff          = "test mode off.",
         appliedAfterCombat = "change applied after combat.",
         optionsUnavailable = "options page unavailable.",
@@ -87,6 +88,7 @@ ns.RegisterLocale("en", {
             "  /tt minimap on | off — minimap button (%s)",
             "  /tt scale 0.5 to 2 — frame size (%s)",
             "  /tt sound on | off — sound when you hit something else, in combat (%s)",
+            "  /tt world on | off — also active outside dungeons, in a group (%s)",
         },
 
         -- Diagnostic (/tt diag)
@@ -97,6 +99,7 @@ ns.RegisterLocale("en", {
         errorWord        = "error",
         secret           = "SECRET",
         diagHighlight    = "highlight: %s",
+        diagRole         = "your role: %s (%s)",
         diagButton       = "button unit attribute: %s, type1: %s",
         hlError          = "UnitIsUnit error",
         hlReadable       = "readable",
@@ -104,6 +107,9 @@ ns.RegisterLocale("en", {
         hlSecretKo       = "secret, cannot be converted",
         hlNoTarget       = "neutral (you have no target)",
         hlFriendly       = "neutral (the tank targets an ally)",
+        hlDead           = "neutral (the tank's mob is dead)",
+        hlHealer         = "neutral (healer: you are targeting an ally)",
+        hlTest           = "test mode preview (red, then green)",
         diagBar          = "health bar: %s",
         barHidden        = "hidden (health unreadable)",
 
@@ -118,6 +124,8 @@ ns.RegisterLocale("en", {
         optPortrait      = "Show the mob portrait",
         optRaid          = "Also active in raids",
         optRaidHelp      = "default: 5-player dungeons only",
+        optWorld         = "Also active outside dungeons, in a group",
+        optWorldHelp     = "raid group: also tick the box above",
         optReset         = "Reset position",
         optTank          = "Tank",
         optForcedTank    = "Forced tank:",

@@ -49,10 +49,11 @@ ns.RegisterLocale("fr", {
 
         -- Réglages
         raidState        = "raid : %s",
+        worldState       = "hors donjon, en groupe : %s",
         portraitState    = "portrait : %s",
         enabled          = "activé",
         disabled         = "désactivé",
-        testOn           = "mode test : le cadre suit votre cible. /tt test pour quitter.",
+        testOn           = "mode test : le cadre suit votre cible et montre l'alerte (rouge puis vert). /tt test pour quitter.",
         testOff          = "mode test désactivé.",
         appliedAfterCombat = "changement appliqué à la fin du combat.",
         optionsUnavailable = "page d'options indisponible.",
@@ -86,6 +87,7 @@ ns.RegisterLocale("fr", {
             "  /tt minimap on | off — bouton de la minimap (%s)",
             "  /tt scale 0.5 à 2 — taille du cadre (%s)",
             "  /tt sound on | off — son quand vous tapez autre chose, en combat (%s)",
+            "  /tt world on | off — actif aussi hors donjon, en groupe (%s)",
         },
 
         -- Diagnostic (/tt diag)
@@ -96,6 +98,7 @@ ns.RegisterLocale("fr", {
         errorWord        = "erreur",
         secret           = "SECRET",
         diagHighlight    = "surbrillance : %s",
+        diagRole         = "votre rôle : %s (%s)",
         diagButton       = "attribut unit du bouton : %s, type1 : %s",
         hlError          = "erreur UnitIsUnit",
         hlReadable       = "lisible",
@@ -103,6 +106,9 @@ ns.RegisterLocale("fr", {
         hlSecretKo       = "secret, conversion impossible",
         hlNoTarget       = "neutre (vous n'avez pas de cible)",
         hlFriendly       = "neutre (le tank vise un allié)",
+        hlDead           = "neutre (le mob du tank est mort)",
+        hlHealer         = "neutre (soigneur : vous ciblez un allié)",
+        hlTest           = "aperçu du mode test (rouge puis vert)",
         diagBar          = "barre de vie : %s",
         barHidden        = "cachée (vie illisible)",
 
@@ -117,6 +123,8 @@ ns.RegisterLocale("fr", {
         optPortrait      = "Afficher le portrait du mob",
         optRaid          = "Actif aussi en raid",
         optRaidHelp      = "par défaut : donjons à 5 seulement",
+        optWorld         = "Actif aussi hors donjon, en groupe",
+        optWorldHelp     = "groupe de raid : cochez aussi la case du dessus",
         optReset         = "Réinitialiser la position",
         optTank          = "Tank",
         optForcedTank    = "Tank forcé :",

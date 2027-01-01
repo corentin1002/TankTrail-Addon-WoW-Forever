@@ -49,10 +49,11 @@ ns.RegisterLocale("es", {
 
         -- Ajustes
         raidState        = "banda: %s",
+        worldState       = "fuera de mazmorras, en grupo: %s",
         portraitState    = "retrato: %s",
         enabled          = "activado",
         disabled         = "desactivado",
-        testOn           = "modo prueba: el marco sigue a tu objetivo. /tt test para salir.",
+        testOn           = "modo prueba: el marco sigue a tu objetivo y muestra la alerta (rojo y luego verde). /tt test para salir.",
         testOff          = "modo prueba desactivado.",
         appliedAfterCombat = "cambio aplicado tras el combate.",
         optionsUnavailable = "página de opciones no disponible.",
@@ -86,6 +87,7 @@ ns.RegisterLocale("es", {
             "  /tt minimap on | off — botón del minimapa (%s)",
             "  /tt scale 0.5 a 2 — tamaño del marco (%s)",
             "  /tt sound on | off — sonido al atacar otra cosa, en combate (%s)",
+            "  /tt world on | off — activo también fuera de mazmorras, en grupo (%s)",
         },
 
         -- Diagnóstico (/tt diag)
@@ -96,6 +98,7 @@ ns.RegisterLocale("es", {
         errorWord        = "error",
         secret           = "SECRETO",
         diagHighlight    = "resaltado: %s",
+        diagRole         = "tu rol: %s (%s)",
         diagButton       = "atributo unit del botón: %s, type1: %s",
         hlError          = "error de UnitIsUnit",
         hlReadable       = "legible",
@@ -103,6 +106,9 @@ ns.RegisterLocale("es", {
         hlSecretKo       = "secreto, no se puede convertir",
         hlNoTarget       = "neutro (no tienes objetivo)",
         hlFriendly       = "neutro (el tanque apunta a un aliado)",
+        hlDead           = "neutro (el enemigo del tanque está muerto)",
+        hlHealer         = "neutro (sanador: tu objetivo es un aliado)",
+        hlTest           = "vista previa del modo prueba (rojo y luego verde)",
         diagBar          = "barra de salud: %s",
         barHidden        = "oculta (salud ilegible)",
 
@@ -117,6 +123,8 @@ ns.RegisterLocale("es", {
         optPortrait      = "Mostrar el retrato del enemigo",
         optRaid          = "Activo también en bandas",
         optRaidHelp      = "por defecto: solo mazmorras de 5",
+        optWorld         = "Activo también fuera de mazmorras, en grupo",
+        optWorldHelp     = "grupo de banda: marca también la casilla de arriba",
         optReset         = "Restablecer posición",
         optTank          = "Tanque",
         optForcedTank    = "Tanque fijado:",

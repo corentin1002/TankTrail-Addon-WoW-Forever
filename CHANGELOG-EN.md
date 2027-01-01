@@ -1,5 +1,19 @@
 # TankTrail — Changelog
 
+## 1.2.0
+
+- **Healers: no more red warning when you target an ally** to heal them, the frame stays neutral. Other roles keep
+  the warning. Your role comes from the group, or from your specialization when no role is assigned and the game
+  provides it.
+- **No warning when the tank's mob is dead**: neutral frame.
+- **New option: also active outside dungeons, in a group** (off by default): `/tt world on|off` or in the options.
+  In a raid group, the raid option must be on too.
+- **"≠" sign** on the corner of the frame during the red warning, so it does not rely on colors only.
+- **Warning preview in test mode**: with a target, the border alternates between red and green. The alert sound, if
+  enabled, plays once; it also plays when you turn it on.
+- `/tt raid`, `portrait`, `sound` and `minimap` without `on` or `off` now show the current state instead of turning
+  the setting off.
+
 ## 1.1.0
 
 - **No more red warning when you have no target**: the frame stays neutral (you are not hitting anything).

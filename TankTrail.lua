@@ -37,6 +37,7 @@ local DEFAULT_POS   = { "CENTER", "CENTER", 0, 200 }   -- au-dessus du centre de
 local DEFAULTS = {
     locked     = true,     -- verrouillé par défaut : le clic gauche sert au ciblage
     raid       = false,    -- actif aussi en instance de raid
+    world      = false,    -- actif aussi hors instance, quand je suis en groupe
     portrait   = true,     -- portrait du mob (désactivable)
     scale      = 1,        -- taille du cadre (0,5 à 2)
     sound      = false,    -- son quand je tape autre chose que le tank (en combat)
@@ -46,6 +47,7 @@ local DEFAULTS = {
 
 local SCALE_MIN, SCALE_MAX = 0.5, 2
 local SOUND_GAP = 1.5      -- secondes minimum entre deux sons d'alerte
+local PREVIEW_TIME = 3     -- mode test : secondes de rouge, puis de vert (aperçu)
 
 local db                       -- TankTrailDB (après ADDON_LOADED)
 
@@ -63,6 +65,8 @@ local S = {
     needPos   = true,      -- position/taille à (ré)appliquer hors combat
     alertOn   = false,     -- alerte rouge affichée (valeur lisible) : pour le son
     lastSound = nil,       -- moment du dernier son d'alerte
+    testStart = 0,         -- début du mode test (pour alterner rouge et vert)
+    testSound = false,     -- mode test : le son reste à faire entendre une fois
     portraitKey = nil,     -- mob dont le portrait est dessiné (GUID, false si illisible)
     portraitOk  = nil,     -- le dernier dessin du portrait a réussi
     portraitTime = 0,      -- moment du dernier dessin du portrait
@@ -222,6 +226,35 @@ fade:SetToAlpha(0.25)
 fade:SetDuration(0.6)
 if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
 
+-- Signe « ≠ » sur le coin du cadre, en plus de la couleur (daltoniens). Il est dans la
+-- porte rouge : il apparaît avec l'alerte, même quand la comparaison est secrète.
+-- Dessiné avec des traits : le caractère « ≠ » peut manquer dans les polices du jeu.
+local sign = CreateFrame("Frame", nil, redGate)
+sign:SetSize(18, 18)
+sign:SetPoint("CENTER", content, "TOPRIGHT", 1, 1)
+sign:SetFrameLevel(redGate:GetFrameLevel() + 3)
+sign:EnableMouse(false)
+do
+    local edge = sign:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0, 0, 0, 1)
+    local fill = sign:CreateTexture(nil, "BORDER")
+    fill:SetPoint("TOPLEFT", 1, -1)
+    fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    fill:SetColorTexture(0.75, 0.05, 0.05, 1)
+    for _, y in ipairs({ 2.5, -2.5 }) do
+        local dash = sign:CreateTexture(nil, "ARTWORK")
+        dash:SetSize(10, 2)
+        dash:SetPoint("CENTER", 0, y)
+        dash:SetColorTexture(1, 1, 1, 1)
+    end
+    local slash = sign:CreateLine(nil, "ARTWORK")
+    slash:SetColorTexture(1, 1, 1, 1)
+    slash:SetThickness(2)
+    slash:SetStartPoint("CENTER", sign, -3, -6)
+    slash:SetEndPoint("CENTER", sign, 3, 6)
+end
+
 -- Portrait (option)
 local portrait = content:CreateTexture(nil, "ARTWORK")
 portrait:SetSize(36, 36)
@@ -359,6 +392,26 @@ local function DetectTank()
     return nil
 end
 
+-- Mon rôle ("TANK", "HEALER", "DAMAGER") et la fonction du jeu qui l'a donné.
+-- Rôle attribué dans le groupe d'abord ; sinon (groupe fait à la main) celui de ma
+-- spécialisation, si le client la connaît. nil si aucun des deux n'est lisible.
+local function MyRole()
+    local role = Safe(UnitGroupRolesAssigned, "player")
+    if role == "TANK" or role == "HEALER" or role == "DAMAGER" then
+        return role, "UnitGroupRolesAssigned"
+    end
+    local spec = C_SpecializationInfo
+    local getIndex = spec and spec.GetSpecialization or GetSpecialization
+    local getInfo  = spec and spec.GetSpecializationInfo or GetSpecializationInfo
+    local index = Safe(getIndex)
+    if type(index) == "number" and type(getInfo) == "function" then
+        local ok, _, _, _, _, specRole = pcall(getInfo, index)      -- le rôle est la 5e valeur
+        specRole = ok and clean(specRole) or nil
+        if type(specRole) == "string" then return specRole, "GetSpecializationInfo" end
+    end
+    return nil, "-"
+end
+
 -- Jeton de la cible du tank (en test : ma propre cible).
 local function TankTargetToken()
     if not S.tank then return nil end
@@ -438,10 +491,16 @@ end
 
 -- Valeurs lisibles : on ouvre ou ferme les portes directement.
 -- Le son ne joue qu'au passage au rouge, en combat (jamais avec une valeur secrète :
--- on ne sait pas alors si l'alerte est allumée).
+-- on ne sait pas alors si l'alerte est allumée). En mode test, il joue une seule fois.
 local function SetAlert(on, green)
     on = on and true or false
-    if on and not S.alertOn and db and db.sound and InCombat() then PlayAlertSound() end
+    if on and not S.alertOn and db and db.sound then
+        if S.test then
+            if S.testSound then S.testSound = false; PlayAlertSound() end
+        elseif InCombat() then
+            PlayAlertSound()
+        end
+    end
     S.alertOn = on
     redGate:SetAlpha(on and 1 or 0)
     greenGate:SetAlpha(green and 1 or 0)
@@ -619,13 +678,32 @@ local function Refresh()
     -- Surbrillance : ma cible == cible du tank ?
     SetBorder(0.6, 0.6, 0.6)            -- bordure de base ; rouge/vert viennent des portes
 
-    -- Pas d'alerte si je n'ai aucune cible (je ne tape rien), ni si le tank vise
-    -- un allié (pas un mob à attaquer). Seulement quand c'est lisible avec certitude.
+    -- Mode test : la cible du tank est la mienne, toujours identique. On alterne donc
+    -- rouge et vert, pour voir à quoi ressemble l'alerte.
+    if S.test then
+        S.highlight = L.hlTest
+        local red = math.floor((GetTime() - S.testStart) / PREVIEW_TIME) % 2 == 0
+        SetAlert(red, not red)
+        return
+    end
+
+    -- Pas d'alerte (cadre neutre), seulement quand c'est lisible avec certitude, si :
+    --   * je n'ai aucune cible (je ne tape rien) ;
+    --   * le tank vise un allié, ou un mob déjà mort (rien à attaquer) ;
+    --   * je suis soigneur et je cible un allié (je soigne). Un autre rôle garde l'alerte.
     local okMine, mine = pcall(UnitExists, "target")
-    local noTargetMine = okMine and not issecret(mine) and not mine
-    local friendly = Safe(UnitCanAttack, "player", tt) == false
-    if noTargetMine or friendly then
-        S.highlight = noTargetMine and L.hlNoTarget or L.hlFriendly
+    local neutral
+    if okMine and not issecret(mine) and not mine then
+        neutral = L.hlNoTarget
+    elseif Safe(UnitCanAttack, "player", tt) == false then
+        neutral = L.hlFriendly
+    elseif Safe(UnitIsDead, tt) then
+        neutral = L.hlDead
+    elseif Safe(UnitCanAttack, "player", "target") == false and MyRole() == "HEALER" then
+        neutral = L.hlHealer
+    end
+    if neutral then
+        S.highlight = neutral
         SetAlert(false, false)
         return
     end
@@ -657,11 +735,21 @@ end
 -- Évaluation globale (instance, tank, visibilité)
 ---------------------------------------------------------------------------
 
+-- L'addon doit-il fonctionner ici ? Donjon : toujours. Raid : option `raid`.
+-- Hors instance : option `world`, en groupe (groupe de raid : il faut aussi `raid`).
+local function IsActiveHere()
+    local inInst, itype = Safe(IsInInstance)
+    if inInst then
+        return itype == "party" or (db.raid and itype == "raid") or false
+    end
+    if not (db.world and Safe(IsInGroup)) then return false end
+    return db.raid or not Safe(IsInRaid)
+end
+
 local function Evaluate()
     if not db then return end
 
-    local inInst, itype = Safe(IsInInstance)
-    S.active = (inInst and (itype == "party" or (db.raid and itype == "raid"))) and true or false
+    S.active = IsActiveHere()
 
     local unit, src
     if S.test then
@@ -801,6 +889,8 @@ local function Diag()
     Print("C_CurveUtil.EvaluateColorValueFromBoolean : " .. Has(type(EvalBool) == "function") ..
           ", SetAlphaFromBoolean : " .. Has(redGate.SetAlphaFromBoolean))
     Print(L.diagHighlight:format(tostring(S.highlight)))
+    local role, roleSrc = MyRole()
+    Print(L.diagRole:format(tostring(role), roleSrc))
     Print(L.diagBar:format(tostring(S.barMode)))
     Print(L.diagButton:format(tostring(btn:GetAttribute("unit")), tostring(btn:GetAttribute("type1"))))
 end
@@ -811,12 +901,12 @@ end
 
 local function Help()
     Print(L.helpTitle)
-    -- lignes 4, 5, 9, 10 et 11 : état actuel du raid, du portrait, du bouton de la minimap,
-    -- de la taille et du son (mots des commandes : on / off)
+    -- lignes 4, 5, 9, 10, 11 et 12 : état actuel du raid, du portrait, du bouton de la
+    -- minimap, de la taille, du son et du hors donjon (mots des commandes : on / off)
     local minimapOn = not (ns.IsMinimapShown and not ns.IsMinimapShown())
     local state = { [4] = db.raid and "on" or "off", [5] = db.portrait and "on" or "off",
                     [9] = minimapOn and "on" or "off", [10] = ns.ScaleText(),
-                    [11] = db.sound and "on" or "off" }
+                    [11] = db.sound and "on" or "off", [12] = db.world and "on" or "off" }
     for i, line in ipairs(L.help) do
         Print(state[i] and line:format(state[i]) or line)
     end
@@ -907,6 +997,12 @@ function ns.SetRaid(on)
     Evaluate()
 end
 
+function ns.SetWorld(on)
+    db.world = on and true or false
+    Print(L.worldState:format(db.world and L.enabled or L.disabled))
+    Evaluate()
+end
+
 function ns.SetPortrait(on)
     db.portrait = on and true or false
     ResetPortrait()
@@ -917,6 +1013,10 @@ end
 function ns.SetSound(on)
     db.sound = on and true or false
     Print(L.soundState:format(db.sound and L.enabled or L.disabled))
+    if db.sound then              -- on le fait entendre tout de suite
+        S.testSound = false
+        PlayAlertSound()
+    end
 end
 
 -- Taille du cadre en pourcentage, pour l'affichage (« 100 % »).
@@ -947,6 +1047,9 @@ end
 
 function ns.SetTest(on)
     S.test = on and true or false
+    S.testStart = GetTime()       -- l'aperçu commence par le rouge
+    S.testSound = S.test
+    S.alertOn = false
     Print(S.test and L.testOn or L.testOff)
     Evaluate()
     if S.pending then Print(L.appliedAfterCombat) end
@@ -966,6 +1069,17 @@ ns.TankStatus    = function()
     local n = Safe(UnitName, S.tank)
     local src = ({ manual = L.srcManual, role = L.srcRole, mt = L.srcMT })[S.tankSrc] or "?"
     return (type(n) == "string" and n or S.tank) .. " (" .. src .. ")"
+end
+
+-- Commandes « on | off ». Sans on ni off : affiche l'état actuel, sans rien changer.
+-- word : mot de la commande ; set : fonction du réglage ; text : texte d'état ; isOn : état actuel.
+local function OnOff(word, rest, set, text, isOn)
+    rest = rest:lower()
+    if rest == "on" or rest == "off" then
+        set(rest == "on")
+    else
+        Print(text:format(isOn and L.enabled or L.disabled) .. "  (/tt " .. word .. " on | off)")
+    end
 end
 
 SLASH_TANKTRAIL1 = "/tt"
@@ -991,9 +1105,11 @@ SlashCmdList.TANKTRAIL = function(msg)
             ns.SetManualTank("target")
         end
     elseif cmd == "raid" then
-        ns.SetRaid(rest:lower() == "on")
+        OnOff(cmd, rest, ns.SetRaid, L.raidState, db.raid)
+    elseif cmd == "world" then
+        OnOff(cmd, rest, ns.SetWorld, L.worldState, db.world)
     elseif cmd == "portrait" then
-        ns.SetPortrait(rest:lower() == "on")
+        OnOff(cmd, rest, ns.SetPortrait, L.portraitState, db.portrait)
     elseif cmd == "scale" then
         if rest == "" then
             Print(L.scaleState:format(ns.ScaleText()))
@@ -1002,9 +1118,11 @@ SlashCmdList.TANKTRAIL = function(msg)
             ns.SetScale((rest:gsub(",", ".")))
         end
     elseif cmd == "sound" then
-        ns.SetSound(rest:lower() == "on")
+        OnOff(cmd, rest, ns.SetSound, L.soundState, db.sound)
     elseif cmd == "minimap" then
-        if ns.SetMinimapShown then ns.SetMinimapShown(rest:lower() == "on") end
+        if ns.SetMinimapShown then
+            OnOff(cmd, rest, ns.SetMinimapShown, L.minimapState, ns.IsMinimapShown())
+        end
     elseif cmd == "test" then
         ns.SetTest(not S.test)
     elseif cmd == "diag" then
@@ -1034,6 +1152,7 @@ local function LoadDB()
     end
     if type(db.locked) ~= "boolean" then db.locked = true end
     if type(db.raid) ~= "boolean" then db.raid = false end
+    if type(db.world) ~= "boolean" then db.world = false end
     if type(db.portrait) ~= "boolean" then db.portrait = true end
     if type(db.sound) ~= "boolean" then db.sound = false end
     db.scale = tonumber(db.scale) or 1

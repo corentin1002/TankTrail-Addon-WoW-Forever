@@ -32,7 +32,7 @@ end
 local function Check(parent, anchor, label, help, onClick, gap)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
     cb:SetSize(26, 26)
-    cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -(gap or 4))
+    cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -(gap or 0))     -- serré : la page est longue
     local fs = cb.Text or cb.text
     if not fs then
         fs = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -85,7 +85,9 @@ local function BuildPanel()
         function(on) ns.SetPortrait(on) end)
     ui.raid = Check(p, ui.portrait, L.optRaid, L.optRaidHelp,
         function(on) ns.SetRaid(on) end)
-    ui.minimap = Check(p, ui.raid, L.optMinimap, nil,
+    ui.world = Check(p, ui.raid, L.optWorld, L.optWorldHelp,
+        function(on) ns.SetWorld(on) end)
+    ui.minimap = Check(p, ui.world, L.optMinimap, nil,
         function(on) if ns.SetMinimapShown then ns.SetMinimapShown(on) end end)
     ui.sound = Check(p, ui.minimap, L.optSound, L.optSoundHelp,
         function(on) ns.SetSound(on) end)
@@ -151,7 +153,7 @@ local function BuildPanel()
         "|cffffd100" .. L.optCommands .. "|r",
         "  /tt lock | unlock   /tt tank <" .. L.nameWord .. "> | auto   /tt reset",
         "  /tt raid on | off   /tt portrait on | off   /tt minimap on | off",
-        "  /tt sound on | off   /tt scale 0.5 - 2",
+        "  /tt world on | off   /tt sound on | off   /tt scale 0.5 - 2",
         "  /tt test   /tt diag   /tt options",
     }, "\n"), 18)
 
@@ -163,6 +165,7 @@ local function BuildPanel()
         ui.test:SetChecked(ns.IsTest())
         ui.portrait:SetChecked(db.portrait)
         ui.raid:SetChecked(db.raid)
+        ui.world:SetChecked(db.world)
         ui.minimap:SetChecked(not (ns.IsMinimapShown and not ns.IsMinimapShown()))
         ui.sound:SetChecked(db.sound)
         ui.scale:SetText(ns.ScaleText())

@@ -75,7 +75,7 @@ Tous les fichiers partagent l'espace de noms : `local ADDON_NAME, ns = ...`. Ord
 |---|---|
 | `Locale.lua` | Registre des langues, choix d'après `GetLocale()` (`ns.SelectLocale`, appelé en tête de `TankTrail.lua`), repli sur l'anglais pour un texte manquant. **Explique comment ajouter une langue.** |
 | `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua` | Une langue par fichier : `clients` (codes GetLocale) et `L` (tous les textes affichés ; `L.help` = lignes de `/tt`). Le français est la langue d'origine. |
-| `TankTrail.lua` | Tout le fonctionnement : bouton sécurisé `TankTrailButton` (zone de clic invisible, `type1=target`, `unit=<tank>target`) + visuel non protégé `content` ; détection du tank ; surbrillance (portes `redGate` / `greenGate`) ; verrouillage et glisser ; menu clic droit ; menu du portrait (`Menu.ModifyMenu`) ; `/tt` ; diagnostic ; événements. Expose `ns.SetManualTank`, `ns.SetRaid`, `ns.SetPortrait`, `ns.SetScale`, `ns.ScaleText`, `ns.SetSound`, `ns.SetTest`, `ns.SetLocked`, `ns.ResetPosition`, `ns.TankStatus`, `ns.GetDB`, `ns.Print`. |
+| `TankTrail.lua` | Tout le fonctionnement : bouton sécurisé `TankTrailButton` (zone de clic invisible, `type1=target`, `unit=<tank>target`) + visuel non protégé `content` ; détection du tank ; surbrillance (portes `redGate` / `greenGate`) ; verrouillage et glisser ; menu clic droit ; menu du portrait (`Menu.ModifyMenu`) ; `/tt` ; diagnostic ; événements. Expose `ns.SetManualTank`, `ns.SetRaid`, `ns.SetWorld`, `ns.SetPortrait`, `ns.SetScale`, `ns.ScaleText`, `ns.SetSound`, `ns.SetTest`, `ns.SetLocked`, `ns.ResetPosition`, `ns.TankStatus`, `ns.GetDB`, `ns.Print`. |
 | `Options.lua` | Page Options > AddOns > TankTrail (cases et boutons qui appellent les `ns.*`). Ne touche jamais au bouton sécurisé. |
 | `Minimap.lua` | Bouton sur le contour de la minimap (non sécurisé) : clic gauche = options, clic droit = mode test, glisser = déplacer. Créé à `PLAYER_LOGIN`. Expose `ns.SetMinimapShown`, `ns.IsMinimapShown`. Icône du jeu `Ability_Defend` (permise dans le jeu). |
 | `Bindings.xml` | Raccourci « Cibler la cible du tank » (`CLICK TankTrailButton:LeftButton`), chargé automatiquement par le jeu. |
@@ -92,7 +92,7 @@ Tous les fichiers partagent l'espace de noms : `local ADDON_NAME, ns = ...`. Ord
 
 ### Sauvegarde `TankTrailDB`
 
-`locked`, `raid`, `portrait`, `scale` (0,5 à 2), `sound` (son d'alerte), `manualTank` (nom du tank forcé), `pos` (`{ point, relPoint, x, y }`), `version`
+`locked`, `raid`, `world` (actif hors instance, en groupe), `portrait`, `scale` (0,5 à 2), `sound` (son d'alerte), `manualTank` (nom du tank forcé), `pos` (`{ point, relPoint, x, y }`), `version`
 (2 : portrait activé par défaut), `minimap` (`{ angle, hide }`, créé par `Minimap.lua`). Migration dans `LoadDB()`.
 
 ## Conventions

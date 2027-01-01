@@ -25,7 +25,8 @@ Always hit what your tank hits: see the tank's target, get a red warning when yo
 ### What it shows
 
 - The tank's target: mob name, raid marker, level and classification (elite, rare, boss), health bar and an optional portrait.
-- A **red pulsing border** when your target is not the tank's, **green** when you are on the same mob, greyed out when the tank has no target. Neutral when you have no target or when the tank targets an ally.
+- A **red pulsing border** when your target is not the tank's, **green** when you are on the same mob, greyed out when the tank has no target. Neutral when you have no target, when the tank targets an ally or a dead mob, or when you are a healer targeting an ally.
+- A **"≠" sign** comes with the red border, so the warning does not rely on colors only.
 - Optional **alert sound** when you switch to another mob than the tank's (in combat, when the game lets the addon know).
 - It keeps working when WoW Forever hides some values: the client itself lights the red or green border.
 
@@ -38,17 +39,17 @@ Always hit what your tank hits: see the tank's target, get a red warning when yo
 
 - Automatic: TANK role, then Main Tank assignment.
 - Or force it: `/tt tank <Name>`, `/tt tank` with the player targeted, or right-click their portrait > **TankTrail: set as tank**.
-- The frame is hidden when you are the tank. 5-player dungeons by default, raids optional.
+- The frame is hidden when you are the tank. 5-player dungeons by default; raids and groups outside dungeons are optional.
 
 ### Settings and commands
 
-- **Options > AddOns > TankTrail** (`/tt options`): lock the frame, test mode, portrait, raids, alert sound, frame size, reset position, forced tank, key binding.
+- **Options > AddOns > TankTrail** (`/tt options`): lock the frame, test mode, portrait, raids, groups outside dungeons, alert sound, frame size, reset position, forced tank, key binding.
 - Right-click the frame (out of combat): lock, unlock, reset position.
 - **Minimap button**: left-click opens the options, right-click toggles test mode to place the frame, drag to move it.
 - `/tt lock` / `/tt unlock` — lock or move the frame
 - `/tt tank <Name>` / `/tt tank` / `/tt tank auto` — force the tank, use your target, back to automatic
-- `/tt raid on|off`, `/tt portrait on|off`, `/tt minimap on|off`, `/tt sound on|off`, `/tt scale 0.5-2`, `/tt reset`
-- `/tt test` — show the frame outside instances with your own target, to place it
+- `/tt raid on|off`, `/tt world on|off`, `/tt portrait on|off`, `/tt minimap on|off`, `/tt sound on|off`, `/tt scale 0.5-2`, `/tt reset`
+- `/tt test` — show the frame outside instances with your own target, to place it and preview the warning
 - `/tt diag` — what the client returns about the tank's target (useful to report a problem)
 
 ### Good to know

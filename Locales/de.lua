@@ -49,10 +49,11 @@ ns.RegisterLocale("de", {
 
         -- Einstellungen
         raidState        = "Schlachtzug: %s",
+        worldState       = "außerhalb von Dungeons, in einer Gruppe: %s",
         portraitState    = "Porträt: %s",
         enabled          = "an",
         disabled         = "aus",
-        testOn           = "Testmodus: der Rahmen folgt deinem Ziel. /tt test zum Beenden.",
+        testOn           = "Testmodus: der Rahmen folgt deinem Ziel und zeigt die Warnung (rot, dann grün). /tt test zum Beenden.",
         testOff          = "Testmodus aus.",
         appliedAfterCombat = "Änderung wird nach dem Kampf übernommen.",
         optionsUnavailable = "Optionsseite nicht verfügbar.",
@@ -86,6 +87,7 @@ ns.RegisterLocale("de", {
             "  /tt minimap on | off — Minimap-Knopf (%s)",
             "  /tt scale 0.5 bis 2 — Rahmengröße (%s)",
             "  /tt sound on | off — Ton, wenn Sie etwas anderes angreifen, im Kampf (%s)",
+            "  /tt world on | off — auch außerhalb von Dungeons aktiv, in einer Gruppe (%s)",
         },
 
         -- Diagnose (/tt diag)
@@ -96,6 +98,7 @@ ns.RegisterLocale("de", {
         errorWord        = "Fehler",
         secret           = "GEHEIM",
         diagHighlight    = "Hervorhebung: %s",
+        diagRole         = "deine Rolle: %s (%s)",
         diagButton       = "Unit-Attribut des Buttons: %s, type1: %s",
         hlError          = "Fehler bei UnitIsUnit",
         hlReadable       = "lesbar",
@@ -103,6 +106,9 @@ ns.RegisterLocale("de", {
         hlSecretKo       = "geheim, Umwandlung nicht möglich",
         hlNoTarget       = "neutral (Sie haben kein Ziel)",
         hlFriendly       = "neutral (der Tank zielt auf einen Verbündeten)",
+        hlDead           = "neutral (der Gegner des Tanks ist tot)",
+        hlHealer         = "neutral (Heiler: Ziel ist ein Verbündeter)",
+        hlTest           = "Vorschau im Testmodus (rot, dann grün)",
         diagBar          = "Lebensbalken: %s",
         barHidden        = "versteckt (Leben nicht lesbar)",
 
@@ -117,6 +123,8 @@ ns.RegisterLocale("de", {
         optPortrait      = "Porträt des Gegners anzeigen",
         optRaid          = "Auch in Schlachtzügen aktiv",
         optRaidHelp      = "Standard: nur Dungeons mit 5 Spielern",
+        optWorld         = "Auch außerhalb von Dungeons aktiv, in einer Gruppe",
+        optWorldHelp     = "Schlachtzugsgruppe: auch das Kästchen darüber ankreuzen",
         optReset         = "Position zurücksetzen",
         optTank          = "Tank",
         optForcedTank    = "Festgelegter Tank:",

@@ -13,13 +13,15 @@ tank's target — in combat too.
 - Tank's target at a glance: mob name, raid marker, level and classification (elite, rare, boss), health bar
   and portrait (optional).
 - **Red pulsing border**: your target is not the tank's. **Green**: same target. **Greyed out**: the tank has no
-  target. Neutral when you have no target or when the tank targets an ally.
+  target. Neutral when you have no target, when the tank targets an ally or a dead mob, or when you are a healer
+  targeting an ally.
+- A **"≠" sign** comes with the red border, so the warning does not rely on colors only.
 - Optional alert sound when you switch to another mob than the tank's (in combat).
 - Adjustable frame size (50 % to 200 %).
 - **Left-click** the frame (or use the key binding) to target the tank's target, in or out of combat.
 - Automatic tank detection: forced tank, then the TANK role, then the Main Tank assignment. You can force a tank
   with `/tt tank <Name>` or by right-clicking their portrait > **TankTrail: set as tank**.
-- Hidden when you are the tank. 5-player dungeons by default, raids optional.
+- Hidden when you are the tank. 5-player dungeons by default; raids and groups outside dungeons are optional.
 - Movable frame (unlock, drag, lock), options page, key binding.
 - Minimap button: left-click opens the options, right-click toggles test mode (to place the frame), drag to move
   it. Can be hidden (`/tt minimap off` or in the options).
@@ -35,11 +37,12 @@ tank's target — in combat too.
 | `/tt tank auto` | Back to automatic detection |
 | `/tt reset` | Reset the frame position |
 | `/tt raid on\|off` | Also active in raid instances |
+| `/tt world on\|off` | Also active outside dungeons, in a group (raid group: needs `/tt raid on` too) |
 | `/tt portrait on\|off` | Show the mob portrait |
 | `/tt minimap on\|off` | Show the minimap button |
 | `/tt scale 0.5`–`2` | Frame size (or `50`–`200`) |
 | `/tt sound on\|off` | Alert sound when you hit another mob than the tank's, in combat |
-| `/tt test` | Show the frame outside instances with your own target, to place it |
+| `/tt test` | Show the frame outside instances with your own target, to place it and preview the warning |
 | `/tt options` | Open the TankTrail page in Options > AddOns |
 | `/tt diag` | Print what the client returns about the tank's target |
 

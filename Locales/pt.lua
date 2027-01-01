@@ -49,10 +49,11 @@ ns.RegisterLocale("pt", {
 
         -- Configurações
         raidState        = "raide: %s",
+        worldState       = "fora de masmorras, em grupo: %s",
         portraitState    = "retrato: %s",
         enabled          = "ativado",
         disabled         = "desativado",
-        testOn           = "modo de teste: o quadro segue seu alvo. /tt test para sair.",
+        testOn           = "modo de teste: o quadro segue seu alvo e mostra o alerta (vermelho e depois verde). /tt test para sair.",
         testOff          = "modo de teste desativado.",
         appliedAfterCombat = "alteração aplicada após o combate.",
         optionsUnavailable = "página de opções indisponível.",
@@ -86,6 +87,7 @@ ns.RegisterLocale("pt", {
             "  /tt minimap on | off — botão do minimapa (%s)",
             "  /tt scale 0.5 a 2 — tamanho do quadro (%s)",
             "  /tt sound on | off — som ao atacar outra coisa, em combate (%s)",
+            "  /tt world on | off — ativo também fora de masmorras, em grupo (%s)",
         },
 
         -- Diagnóstico (/tt diag)
@@ -96,6 +98,7 @@ ns.RegisterLocale("pt", {
         errorWord        = "erro",
         secret           = "SECRETO",
         diagHighlight    = "destaque: %s",
+        diagRole         = "sua função: %s (%s)",
         diagButton       = "atributo unit do botão: %s, type1: %s",
         hlError          = "erro em UnitIsUnit",
         hlReadable       = "legível",
@@ -103,6 +106,9 @@ ns.RegisterLocale("pt", {
         hlSecretKo       = "secreto, conversão impossível",
         hlNoTarget       = "neutro (você não tem alvo)",
         hlFriendly       = "neutro (o tanque mira um aliado)",
+        hlDead           = "neutro (o inimigo do tanque está morto)",
+        hlHealer         = "neutro (curandeiro: seu alvo é um aliado)",
+        hlTest           = "prévia do modo de teste (vermelho e depois verde)",
         diagBar          = "barra de vida: %s",
         barHidden        = "oculta (vida ilegível)",
 
@@ -117,6 +123,8 @@ ns.RegisterLocale("pt", {
         optPortrait      = "Mostrar o retrato do inimigo",
         optRaid          = "Ativo também em raides",
         optRaidHelp      = "padrão: apenas masmorras de 5",
+        optWorld         = "Ativo também fora de masmorras, em grupo",
+        optWorldHelp     = "grupo de raide: marque também a caixa acima",
         optReset         = "Redefinir posição",
         optTank          = "Tanque",
         optForcedTank    = "Tanque definido:",

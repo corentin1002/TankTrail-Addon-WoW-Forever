@@ -5,6 +5,28 @@ changé**. Les plus récentes en haut.
 
 ---
 
+## 01/01/2027 — « Fais de 1 à 7 » (améliorations proposées après relecture) — version 1.2.0
+
+- **Soigneur : plus d'alerte rouge quand vous ciblez un allié** pour le soigner, le cadre reste neutre. Cause :
+  l'addon regardait si la cible du tank était un allié, mais pas la vôtre. Les autres rôles gardent l'alerte dans
+  ce cas (demande de Matsu). Le rôle vient du groupe ; si aucun n'est attribué, de la spécialisation quand le
+  client la donne. `/tt diag` affiche le rôle reconnu et d'où il vient.
+- **Plus d'alerte quand le mob du tank est mort** : cadre neutre. Avant, il passait au rouge si le tank gardait le
+  cadavre en cible pendant que vous passiez au mob suivant.
+- **`/tt raid`, `portrait`, `sound`, `minimap` sans « on » ni « off »** affichent l'état actuel. Avant, la commande
+  désactivait le réglage sans prévenir.
+- **Option « actif aussi hors donjon, en groupe »** (désactivée par défaut) : `/tt world on|off` ou case dans les
+  options. Dans un groupe de raid hors instance, il faut aussi l'option raid. Jamais en champ de bataille.
+- **Signe « ≠ »** sur le coin du cadre pendant l'alerte rouge, pour ne pas dépendre que des couleurs (daltoniens).
+  Il marche aussi avec les valeurs secrètes.
+- **Aperçu de l'alerte en mode test** : avec une cible, la bordure alterne rouge et vert toutes les 3 secondes. Si
+  le son est activé, il est joué une fois. Activer le son le fait aussi entendre tout de suite.
+- Page d'options : cases un peu plus serrées, pour faire de la place à la nouvelle.
+- Choisir le tank par clic droit sur son portrait existait déjà : rien de changé.
+- Sauvegarde : un réglage en plus, `world`, ajouté automatiquement (rien à faire).
+- Vérifié hors du jeu (syntaxe et simulation des cas). Chargée en jeu le 01/01/2027 ; les cas en donjon (soigneur, mob
+  mort) n'y sont **pas encore confirmés**. Publiée le 01/01/2027 à la demande de Matsu.
+
 ## 13/12/2026 — « On peut faire de la release automatique ? On tag le commit, et ça l'envoie sur Curse »
 
 - Nouvelle **publication automatique** : pousser une étiquette `v<version>` sur GitHub lance une GitHub Action
